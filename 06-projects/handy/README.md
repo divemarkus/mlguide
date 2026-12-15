@@ -1,5 +1,7 @@
 # Handy: Free, offline speech to text for Mac
 
+![Handy screenshot](handy-screenshot.png)
+
 [Handy](https://github.com/cjpais/handy) is a free, open source desktop dictation app. Press a shortcut, speak, and Handy transcribes locally and pastes the text into the app that has focus. It supports macOS, Windows, and Linux.
 
 ## Why Handy is a strong free option
