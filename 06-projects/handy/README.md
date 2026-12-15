@@ -51,6 +51,8 @@ The related `transcribe-rs` project documents ONNX Runtime accelerator options, 
 
 Handy supports hold-to-record and toggle recording modes. On a MacBook keyboard, `fn`/Globe may work, but it will not trigger from many third-party keyboards. A shortcut built from standard modifiers is more reliable if you switch keyboards.
 
+![Handy shortcut settings](handy-shortcut.png)
+
 ### Bluetooth audio
 
 macOS may change Bluetooth headset playback quality or volume while using its microphone. To avoid that, keep the headset selected for output and choose the built-in MacBook mic or an external microphone in Handy.
