@@ -9,7 +9,7 @@ Handy is a compelling choice when you want speech input available across your Ma
 - **Free and open source:** the project is MIT licensed.
 - **Local transcription:** audio is processed on your computer using downloadable speech models; your voice does not need to be sent to a hosted transcription API.
 - **System-wide dictation workflow:** hold a shortcut while speaking or toggle recording, then have the result pasted into your current text field.
-- **Choice of models:** Whisper variants offer broad multilingual coverage; Parakeet V3 is a CPU-optimized alternative with automatic language detection.
+- **Parakeet Unified EN 0.6B:** a local English speech recognition model with automatic language detection, available in Handy as a quantized GGUF download.
 - **Useful privacy and control features:** voice activity detection filters silence, and there are configurable shortcuts, model/language choices, history, and a dictionary. A Raycast integration can control Handy and manage several of those settings.
 - **Cross-platform and extensible:** the same project works across desktop operating systems and supports integrations and transcription hooks.
 
@@ -24,22 +24,24 @@ Your MacBook notes describe Apple Silicon MacBook Pro systems, but do not identi
 | Install | Download the latest macOS release from [GitHub Releases](https://github.com/cjpais/Handy/releases). The project also lists `brew install --cask handy`; the cask is community maintained. | The release is the upstream download path. |
 | Microphone | MacBook’s built-in mic, or a wired/USB mic in a quiet room | Avoids the Bluetooth headset microphone quality change described by the project. |
 | Audio output | Keep your headphones/speakers as the Mac output; select the MacBook or external mic as Handy’s input | Bluetooth headsets can reduce playback quality or volume during recording when their mic is active. |
-| Model | Start with **Whisper Small** for a quick baseline; try **Whisper Medium** if accuracy on names, punctuation, or mixed speech needs improvement. | Small is a practical first trial; Medium is a useful accuracy comparison. The project documents both and provides GPU acceleration for Whisper when available. |
-| Language | Set the language you speak most often when your workflow is mostly one language; try automatic detection with Parakeet V3 if you regularly switch languages. | A fixed language is a sensible baseline; Parakeet is documented with automatic language detection. |
+| Model | **Parakeet Unified EN 0.6B (Q8_0)** | This is the English model you want. Handy distributes it as a roughly 731 MB GGUF file. |
+| Language | English | This model is English-focused; do not rely on it for multilingual dictation. |
+| Compute hardware | Start with Handy’s default accelerator selection | The Handy README describes Parakeet as CPU-optimized. Do not assume this model uses the Mac GPU or Neural Engine; the selected backend depends on Handy’s current build and model engine. |
 | Shortcut | Choose a comfortable hold-to-record shortcut using `Control`, `Option`, `Shift`, `Command`, or a regular key | Hold-to-record is easy to cancel by releasing. Avoid `fn`/Globe shortcuts if you use a third-party keyboard; macOS only exposes that key to Handy from Apple keyboards. |
 | Paste method | Start with Handy’s default paste method; test it in the apps you use most | Different apps can handle simulated paste differently. Use the troubleshooting steps below if insertion is unreliable. |
 | Post-processing | Leave it off initially | First assess raw transcription accuracy and latency; add text cleanup only if you want that extra step. |
 
 Install Handy, launch it, grant microphone and Accessibility permissions when macOS requests them, then configure the shortcut in Settings. Start with short samples in Notes or a text editor and in your everyday target apps. Test a quiet room, normal speaking pace, your common names and technical terms, and a longer paragraph before settling on a model.
 
-### Model selection in practice
+### Parakeet Unified EN 0.6B model
 
-- **Whisper Small:** first model to try for quick, everyday dictation.
-- **Whisper Medium:** compare when Small misses words or specialized vocabulary. Try both on the same short sample; use whichever gives the better balance of accuracy and responsiveness on your particular Mac.
-- **Whisper Turbo or Large:** consider only if the smaller models do not meet your accuracy needs. They use more storage and may take longer to process; test before making them your default.
-- **Parakeet V3:** worth trying for CPU-focused operation and automatic language detection, especially if you switch languages. Check Handy’s Models settings for the available Parakeet variant and language support.
+In **Settings → Models**, download/select **Parakeet Unified EN 0.6B**, using the **Q8_0** quantization if Handy offers it. Handy documents this model as a recommended Parakeet Unified English model; its manual model guide lists the Q8_0 file at about 731 MB. It is designed for English, so choose another model if you need broad multilingual transcription.
 
-The right model is workload dependent; the repository does not publish a MacBook-specific benchmark that would justify promising a particular speed or accuracy on your hardware.
+#### Which Mac hardware runs it?
+
+The model runs locally on the Mac’s processor. Handy describes its Parakeet V3 family as CPU-optimized, while its README specifically calls out GPU acceleration for Whisper when available. So the safe setting for Parakeet Unified EN in Handy is the default/automatic accelerator, with the expectation that it may use CPU. The model being installed on an Apple Silicon Mac does **not** by itself mean Handy is using the Apple GPU or Neural Engine.
+
+The related `transcribe-rs` project documents ONNX Runtime accelerator options, including Core ML, but that is not proof that this GGUF model in Handy is running through Core ML or the Neural Engine. I found no Handy documentation promising Metal or Neural Engine acceleration for Parakeet Unified EN on macOS. Check Handy’s debug log after loading the model if you want to confirm the actual backend; performance varies with Mac generation, memory, Handy version, and backend. The Handy repository does not publish a MacBook-specific benchmark for this exact model.
 
 ## macOS workflow and troubleshooting
 
@@ -59,7 +61,7 @@ For that issue, open Handy’s settings and press `Cmd+Shift+D` to reveal Debug.
 
 ### Local model downloads
 
-Handy downloads models for local use. Internet access is needed for installation/model downloads and updates, but not for ordinary transcription after the model is available. The project documents the app data directory as:
+Handy downloads models for local use. Internet access is needed for installation/model downloads and updates, but not for ordinary transcription after the model is available. The Handy README lists Parakeet Unified EN 0.6B Q8_0 at about 731 MB. The project documents the app data directory as:
 
 ```text
 ~/Library/Application Support/com.pais.handy/
@@ -76,6 +78,8 @@ Handy is a dictation utility, not a full transcription editor. It is strongest w
 ## Sources
 
 - [Handy GitHub repository and README](https://github.com/cjpais/handy)
+- [Handy model catalog](https://github.com/cjpais/Handy/blob/main/src-tauri/src/catalog/catalog.json)
+- [Handy transcription library, including documented accelerator backends](https://github.com/cjpais/transcribe-rs)
 - [Releases](https://github.com/cjpais/Handy/releases)
 - [MIT license](https://github.com/cjpais/Handy/blob/main/LICENSE)
 - [Homebrew cask](https://formulae.brew.sh/cask/handy)
