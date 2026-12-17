@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Invaders</title>
+<style>
+  /* ── Reset & full-screen canvas ─────────────────────────── */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  SPACE INVADERS — A complete vanilla JS clone
+//  Controls: ← → or A/D to move, Space to fire
+// ═══════════════════════════════════════════════════════════
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// ── Game constants ──────────────────────────────────────────
+const GRID_COLS = 11;            // aliens per row
+const GRID_ROWS = 5;             // number of alien rows
+const ALIEN_SPACING_X = 50;     // horizontal gap between aliens
+const ALIEN_SPACING_Y = 40;    // vertical gap between rows
+const BULLET_SPEED = 7;          // pixels per frame
+const ALIEN_BULLET_SPEED = 3;    // enemy bullet speed
+const PLAYER_SPEED = 5;          // player movement speed
+const ALIEN_MOVE_INTERVAL_START = 60; // frames between alien moves (start)
+const ALIEN_MOVE_INTERVAL_MIN = 8;   // fastest move interval
+const ALIEN_SHOT_CHANCE = 0.002;   // per-frame chance an alien fires
+const PLAYER_COOLDOWN = 15;      // frames between player shots
+
+// ── Game state ──────────────────────────────────────────────
+let player;
+let aliens = [];
+let playerBullets = [];
+let alienBullets = [];
+let score = 0;
+let gameState = 'playing'; // 'playing', 'gameover', 'win'
+let alienMoveTimer = 0;
+let alienMoveInterval = ALIEN_MOVE_INTERVAL_START;
+let alienDirection = 1; // 1 = right, -1 = left
+let lastPlayerShot = 0;
+let stars = [];
+let particles = [];
+let highScore = parseInt(localStorage.getItem('spaceInvadersHighScore')) || 0;
+
+// ── Resize canvas to fit window ─────────────────────────────
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  // Regenerate stars on resize
+  stars = [];
+  for (let i = 0; i < 150; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2 + 0.5,
+      brightness: Math.random()
+    });
+  }
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ── Input tracking ──────────────────────────────────────────
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  // Prevent scrolling with space/arrows
+  if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
+    e.preventDefault();
+  }
+  // Restart on space when game is over
+  if ((gameState === 'gameover' || gameState === 'win') && e.code === 'Space') {
+    initGame();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+// ── Player ship ─────────────────────────────────────────────
+function createPlayer() {
+  return {
+    x: canvas.width / 2,
+    y: canvas.height - 80,
+    width: 40,
+    height: 24,
+    color: '#00ff88'
+  };
+}
+
+// ── Alien grid setup ────────────────────────────────────────
+function createAlien(x, y, row) {
+  const colors = ['#ff4466', '#ff8844', '#ffdd44', '#44ff88', '#4488ff'];
+  return {
+    x, y,
+    width: 32,
+    height: 24,
+    color: colors[row] || '#ffffff',
+    alive: true,
+    row
+  };
+}
+
+function initAliens() {
+  aliens = [];
+  const totalWidth = GRID_COLS * ALIEN_SPACING_X;
+  const totalHeight = GRID_ROWS * ALIEN_SPACING_Y;
+  const startX = (canvas.width - totalWidth) / 2 + ALIEN_SPACING_X / 2;
+  const startY = 80;
+
+  for (let row = 0; row < GRID_ROWS; row++) {
+    for (let col = 0; col < GRID_COLS; col++) {
+      aliens.push(createAlien(
+        startX + col * ALIEN_SPACING_X,
+        startY + row * ALIEN_SPACING_Y,
+        row
+      ));
+    }
+  }
+}
+
+// ── Explosion particles ─────────────────────────────────────
+function spawnExplosion(x, y, color) {
+  for (let i = 0; i < 12; i++) {
+    const angle = (Math.PI * 2 / 12) * i + Math.random() * 0.5;
+    const speed = Math.random() * 3 + 1;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 30 + Math.random() * 20,
+      maxLife: 50,
+      color,
+      size: Math.random() * 3 + 1
+    });
+  }
+}
+
+// ── Drawing helpers ─────────────────────────────────────────
+
+/** Draw the player ship as a triangle */
+function drawPlayer(p) {
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y - p.height / 2);       // tip
+  ctx.lineTo(p.x - p.width / 2, p.y + p.height / 2); // left
+  ctx.lineTo(p.x + p.width / 2, p.y + p.height / 2); // right
+  ctx.closePath();
+  ctx.fill();
+
+  // Engine glow
+  ctx.fillStyle = 'rgba(0, 255, 136, 0.3)';
+  ctx.beginPath();
+  ctx.arc(p.x, p.y + p.height / 2 + 4, 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** Draw an alien as a pixel-art style invader */
+function drawAlien(a) {
+  if (!a.alive) return;
+  ctx.fillStyle = a.color;
+  const w = a.width / 8; // grid unit
+
+  // Simple pixel art shape (8x6 grid)
+  const pattern = [
+    [0,0,1,0,0,0,1,0],
+    [0,0,0,1,0,1,0,0],
+    [0,0,1,1,1,1,1,0],
+    [0,1,1,0,1,0,1,1],
+    [1,1,1,1,1,1,1,1],
+    [1,0,1,1,1,1,0,1],
+  ];
+
+  const offsetX = a.x - (a.width / 2);
+  const offsetY = a.y - (a.height / 2);
+
+  for (let r = 0; r < pattern.length; r++) {
+    for (let c = 0; c < pattern[r].length; c++) {
+      if (pattern[r][c]) {
+        ctx.fillRect(
+          offsetX + c * w,
+          offsetY + r * w,
+          w - 0.5, w - 0.5
+        );
+      }
+    }
+  }
+}
+
+/** Draw a bullet as a thin vertical line */
+function drawBullet(b, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(b.x - 1.5, b.y, 3, 10);
+}
+
+/** Draw the starfield background */
+function drawStars() {
+  for (const star of stars) {
+    const alpha = 0.3 + star.brightness * 0.7;
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.fillRect(star.x, star.y, star.size, star.size);
+  }
+}
+
+/** Draw the score display */
+function drawScore() {
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '18px "Courier New"';
+  ctx.textAlign = 'left';
+  ctx.fillText(`SCORE: ${score}`, 20, 30);
+  ctx.textAlign = 'right';
+  ctx.fillText(`HIGH: ${highScore}`, canvas.width - 20, 30);
+}
+
+/** Draw game over / win message */
+function drawEndScreen() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.textAlign = 'center';
+
+  if (gameState === 'gameover') {
+    ctx.fillStyle = '#ff4466';
+    ctx.font = 'bold 64px "Courier New"';
+    ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 40);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '24px "Courier New"';
+    ctx.fillText(`Final Score: ${score}`, canvas.width / 2, canvas.height / 2 + 20);
+  } else if (gameState === 'win') {
+    ctx.fillStyle = '#44ff88';
+    ctx.font = 'bold 64px "Courier New"';
+    ctx.fillText('YOU WIN!', canvas.width / 2, canvas.height / 2 - 40);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '24px "Courier New"';
+    ctx.fillText(`Final Score: ${score}`, canvas.width / 2, canvas.height / 2 + 20);
+  }
+
+  ctx.fillStyle = '#aaaaaa';
+  ctx.font = '20px "Courier New"';
+  ctx.fillText('Press SPACE to play again', canvas.width / 2, canvas.height / 2 + 70);
+}
+
+/** Draw the ground line */
+function drawGround() {
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height - 30);
+  ctx.lineTo(canvas.width, canvas.height - 30);
+  ctx.stroke();
+}
+
+// ── Update logic ────────────────────────────────────────────
+
+/** Move the player left or right */
+function updatePlayer() {
+  if (keys['ArrowLeft'] || keys['KeyA']) {
+    player.x -= PLAYER_SPEED;
+  }
+  if (keys['ArrowRight'] || keys['KeyD']) {
+    player.x += PLAYER_SPEED;
+  }
+  // Clamp to screen bounds
+  player.x = Math.max(player.width / 2, Math.min(canvas.width - player.width / 2, player.x));
+
+  // Fire bullet
+  if (keys['Space'] && playerBullets.length < 3 && Date.now() - lastPlayerShot > PLAYER_COOLDOWN * 16) {
+    playerBullets.push({ x: player.x, y: player.y - player.height / 2 });
+    lastPlayerShot = Date.now();
+  }
+}
+
+/** Move aliens: shift horizontally, drop down at edges */
+function updateAliens() {
+  alienMoveTimer++;
+  if (alienMoveTimer < alienMoveInterval) return;
+  alienMoveTimer = 0;
+
+  // Check if any alien needs to drop down
+  let needDrop = false;
+  for (const alien of aliens) {
+    if (!alien.alive) continue;
+    if (alienDirection === 1 && alien.x + alien.width / 2 >= canvas.width - 30) {
+      needDrop = true;
+    }
+    if (alienDirection === -1 && alien.x - alien.width / 2 <= 30) {
+      needDrop = true;
+    }
+  }
+
+  if (needDrop) {
+    alienDirection *= -1;
+    for (const alien of aliens) {
+      alien.y += 15; // drop down
+    }
+  } else {
+    // Move horizontally
+    for (const alien of aliens) {
+      alien.x += alienDirection * 10;
+    }
+  }
+}
+
+/** Update bullet positions */
+function updateBullets() {
+  // Player bullets move up
+  for (let i = playerBullets.length - 1; i >= 0; i--) {
+    playerBullets[i].y -= BULLET_SPEED;
+    if (playerBullets[i].y < 0) {
+      playerBullets.splice(i, 1);
+    }
+  }
+
+  // Alien bullets move down
+  for (let i = alienBullets.length - 1; i >= 0; i--) {
+    alienBullets[i].y += ALIEN_BULLET_SPEED;
+    if (alienBullets[i].y > canvas.height) {
+      alienBullets.splice(i, 1);
+    }
+  }
+}
+
+/** Update particle explosions */
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+    }
+  }
+}
+
+/** Draw particles */
+function drawParticles() {
+  for (const p of particles) {
+    const alpha = p.life / p.maxLife;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** Check collision between a bullet and any alien */
+function checkBulletAlienCollision() {
+  for (let bi = playerBullets.length - 1; bi >= 0; bi--) {
+    const bullet = playerBullets[bi];
+    for (const alien of aliens) {
+      if (!alien.alive) continue;
+      if (
+        bullet.x >= alien.x - alien.width / 2 &&
+        bullet.x <= alien.x + alien.width / 2 &&
+        bullet.y >= alien.y - alien.height / 2 &&
+        bullet.y <= alien.y + alien.height / 2
+      ) {
+        alien.alive = false;
+        playerBullets.splice(bi, 1);
+        score += 10 * (GRID_ROWS - alien.row); // higher rows = more points
+        spawnExplosion(alien.x, alien.y, alien.color);
+        break; // bullet is gone
+      }
+    }
+  }
+}
+
+/** Check if any alien bullet hits the player */
+function checkAlienBulletPlayerCollision() {
+  for (const bullet of alienBullets) {
+    if (
+      bullet.x >= player.x - player.width / 2 &&
+      bullet.x <= player.x + player.width / 2 &&
+      bullet.y >= player.y - player.height / 2 &&
+      bullet.y <= player.y + player.height / 2
+    ) {
+      gameState = 'gameover';
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('spaceInvadersHighScore', highScore);
+      }
+      spawnExplosion(player.x, player.y, '#00ff88');
+    }
+  }
+}
+
+/** Check if aliens have reached the bottom (game over) */
+function checkAlienProgress() {
+  for (const alien of aliens) {
+    if (alien.alive && alien.y + alien.height / 2 >= canvas.height - 50) {
+      gameState = 'gameover';
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('spaceInvadersHighScore', highScore);
+      }
+    }
+  }
+}
+
+/** Check if all aliens are destroyed (win) */
+function checkWinCondition() {
+  const aliveCount = aliens.filter(a => a.alive).length;
+  if (aliveCount === 0 && gameState === 'playing') {
+    gameState = 'win';
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('spaceInvadersHighScore', highScore);
+    }
+  }
+}
+
+/** Speed up aliens as fewer remain */
+function adjustAlienSpeed() {
+  const aliveCount = aliens.filter(a => a.alive).length;
+  const total = GRID_ROWS * GRID_COLS;
+  const ratio = aliveCount / total;
+  // Map ratio to interval: 1.0 → start, 0.0 → min
+  alienMoveInterval = Math.floor(ALIEN_MOVE_INTERVAL_START +
+    (ALIEN_MOVE_INTERVAL_MIN - ALIEN_MOVE_INTERVAL_START) * (1 - ratio));
+  alienMoveInterval = Math.max(ALIEN_MOVE_INTERVAL_MIN, alienMoveInterval);
+}
+
+/** Have random alive aliens shoot back */
+function alienShooting() {
+  if (Math.random() > ALIEN_SHOT_CHANCE) return;
+  const aliveAliens = aliens.filter(a => a.alive);
+  if (aliveAliens.length === 0) return;
+  // Prefer bottom-most aliens to shoot
+  aliveAliens.sort((a, b) => b.y - a.y);
+  const shooter = aliveAliens[Math.floor(Math.random() * Math.min(5, aliveAliens.length))];
+  alienBullets.push({ x: shooter.x, y: shooter.y + shooter.height / 2 });
+}
+
+/** Refresh alien positions after a drop (keep them in bounds) */
+function clampAlienPositions() {
+  for (const alien of aliens) {
+    alien.x = Math.max(
+      alien.width / 2 + 30,
+      Math.min(canvas.width - alien.width / 2 - 30, alien.x)
+    );
+  }
+}
+
+// ── Main game loop ──────────────────────────────────────────
+
+function update() {
+  if (gameState !== 'playing') return;
+
+  updatePlayer();
+  updateAliens();
+  clampAlienPositions();
+  updateBullets();
+  updateParticles();
+  adjustAlienSpeed();
+  alienShooting();
+
+  checkBulletAlienCollision();
+  checkAlienBulletPlayerCollision();
+  checkAlienProgress();
+  checkWinCondition();
+}
+
+function draw() {
+  // Clear canvas
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawStars();
+  drawGround();
+
+  if (gameState === 'playing' || gameState === 'gameover' || gameState === 'win') {
+    drawScore();
+
+    // Draw player
+    if (gameState !== 'gameover') {
+      drawPlayer(player);
+    }
+
+    // Draw aliens
+    for (const alien of aliens) {
+      drawAlien(alien);
+    }
+
+    // Draw bullets
+    for (const bullet of playerBullets) {
+      drawBullet(bullet, '#00ff88');
+    }
+    for (const bullet of alienBullets) {
+      drawBullet(bullet, '#ff4466');
+    }
+
+    drawParticles();
+
+    drawEndScreen();
+  }
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+// ── Initialize / reset game ─────────────────────────────────
+
+function initGame() {
+  resizeCanvas();
+  player = createPlayer();
+  initAliens();
+  playerBullets = [];
+  alienBullets = [];
+  particles = [];
+  score = 0;
+  gameState = 'playing';
+  alienMoveTimer = 0;
+  alienMoveInterval = ALIEN_MOVE_INTERVAL_START;
+  alienDirection = 1;
+  lastPlayerShot = 0;
+}
+
+// ── Start the game ──────────────────────────────────────────
+initGame();
+gameLoop();
+
+</script>
+</body>
+</html>
