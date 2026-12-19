@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Invaders</title>
+    <style>
+        /* ── Reset & full-screen canvas ─────────────────────────────── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%; height: 100%;
+            overflow: hidden;               /* no scrollbars */
+            background: #000;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;                 /* center horizontally    */
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   SPACE INVADERS – Vanilla JS + HTML5 Canvas
+   ═══════════════════════════════════════════════════════════════════ */
+
+// ──────────────────────────────────────────────────────────────────
+// 1. CANVAS SETUP & RESIZE HANDLING
+// ──────────────────────────────────────────────────────────────────
+
+const canvas = document.getElementById('game');
+const ctx    = canvas.getContext('2d');
+
+// Logical game dimensions (kept constant so physics/spacing is stable)
+const GAME_W = 800;
+const GAME_H = 600;
+
+/**
+ * Resize the canvas element to fill the window,
+ * then scale its coordinate system to the logical size.
+ */
+function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Compute a scale factor so the logical game fits inside the window
+    const scaleX = canvas.width  / GAME_W;
+    const scaleY = canvas.height / GAME_H;
+    const scale  = Math.min(scaleX, scaleY);
+
+    ctx.setTransform(scale, 0, 0, scale,
+                     (canvas.width  - GAME_W * scale) / 2,
+                     (canvas.height - GAME_H * scale) / 2);
+}
+
+window.addEventListener('resize', resize);
+resize();                              // initial sizing
+
+// ──────────────────────────────────────────────────────────────────
+// 2. INPUT HANDLING
+// ──────────────────────────────────────────────────────────────────
+
+/**
+ * Tracks which keys are currently held down.
+ */
+const keys = {};
+
+window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+
+    // Prevent page scrolling from arrow keys / space
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) {
+        e.preventDefault();
+    }
+});
+
+window.addEventListener('keyup', e => {
+    keys[e.code] = false;
+});
+
+/**
+ * Convenience: did the player just press (one-frame) a key?
+ * Only true on the frame the key goes down, not while held.
+ */
+const justPressed = {};
+window.addEventListener('keydown', e => { justPressed[e.code] = true; });
+
+// ──────────────────────────────────────────────────────────────────
+// 3. GAME CONSTANTS
+// ──────────────────────────────────────────────────────────────────
+
+const PLAYER_W       = 40;
+const PLAYER_H       = 20;
+const PLAYER_SPEED   = 5;             // px per frame
+const PLAYER_Y       = GAME_H - 50;   // fixed vertical position
+
+const BULLET_W       = 4;
+const BULLET_H       = 12;
+const BULLET_SPEED   = 8;
+
+const ALIEN_COLS     = 11;
+const ALIEN_ROWS     = 5;
+const ALIEN_W        = 36;
+const ALIEN_H        = 24;
+const ALIEN_GAP_X    = 12;           // horizontal gap between aliens
+const ALIEN_GAP_Y    = 12;           // vertical gap between rows
+const ALIEN_TOP      = 60;           // top margin for the grid
+
+const ALIEN_BULLET_SPEED = 3.5;
+
+const BASE_ALIEN_SPEED   = 0.8;      // px per frame (starts slow)
+const SPEED_INCREMENT    = 0.12;     // added per alien destroyed
+
+// ──────────────────────────────────────────────────────────────────
+// 4. GAME STATE
+// ──────────────────────────────────────────────────────────────────
+
+/**
+ * State machine: 'PLAYING' | 'GAME_OVER' | 'YOU_WIN'
+ */
+let state = 'PLAYING';
+
+let player, playerBullets, alienBullets, aliens, score, alienDir, alienSpeed, lastAlienShoot;
+
+function initGame() {
+    // ── Player ──────────────────────────────────────────────────
+    player = {
+        x: GAME_W / 2 - PLAYER_W / 2,
+        y: PLAYER_Y,
+        w: PLAYER_W,
+        h: PLAYER_H,
+        cooldown: 0                  // frames until next shot
+    };
+
+    // ── Bullet arrays ───────────────────────────────────────────
+    playerBullets = [];
+    alienBullets  = [];
+
+    // ── Alien grid ──────────────────────────────────────────────
+    aliens = [];
+    const totalW = ALIEN_COLS * (ALIEN_W + ALIEN_GAP_X) - ALIEN_GAP_X;
+    const offsetX = (GAME_W - totalW) / 2;          // center the grid
+
+    for (let row = 0; row < ALIEN_ROWS; row++) {
+        for (let col = 0; col < ALIEN_COLS; col++) {
+            aliens.push({
+                x: offsetX + col * (ALIEN_W + ALIEN_GAP_X),
+                y: ALIEN_TOP + row * (ALIEN_H + ALIEN_GAP_Y),
+                w: ALIEN_W,
+                h: ALIEN_H,
+                alive: true,
+                row, col
+            });
+        }
+    }
+
+    // ── Alien movement ──────────────────────────────────────────
+    alienDir  = 1;                // 1 = right, -1 = left
+    alienSpeed = BASE_ALIEN_SPEED;
+
+    score = 0;
+    lastAlienShoot = 0;
+
+    state = 'PLAYING';
+}
+
+initGame();
+
+// ──────────────────────────────────────────────────────────────────
+// 5. DRAWING HELPERS
+// ──────────────────────────────────────────────────────────────────
+
+/**
+ * Draw a filled rectangle.
+ */
+function rect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+}
+
+/**
+ * Draw the player ship as a simple pixel-art cannon shape.
+ */
+function drawPlayer(p) {
+    const { x, y, w, h } = p;
+
+    // Body (wide base)
+    rect(x, y + h * 0.4, w, h * 0.6, '#0f0');
+
+    // Turret (narrow top)
+    rect(x + w * 0.35, y, w * 0.3, h * 0.5, '#0f0');
+
+    // Cockpit highlight
+    rect(x + w * 0.4, y + h * 0.1, w * 0.2, h * 0.2, '#5f5');
+}
+
+/**
+ * Draw an alien with a simple pixel-art design.
+ * Uses row to vary color (5 rows → 5 colors).
+ */
+function drawAlien(a) {
+    if (!a.alive) return;
+
+    const colors = ['#f44', '#fa0', '#ff0', '#4ff', '#f4f'];
+    const color  = colors[a.row % colors.length];
+
+    // Body
+    rect(a.x, a.y, a.w, a.h, color);
+
+    // Eyes (two dark rectangles)
+    const eyeW = 5, eyeH = 5;
+    rect(a.x + a.w * 0.2, a.y + a.h * 0.25, eyeW, eyeH, '#000');
+    rect(a.x + a.w * 0.6, a.y + a.h * 0.25, eyeW, eyeH, '#000');
+
+    // Antenna bumps on top
+    rect(a.x + a.w * 0.15, a.y - 4, 4, 4, color);
+    rect(a.x + a.w * 0.75, a.y - 4, 4, 4, color);
+}
+
+/**
+ * Draw a bullet.
+ */
+function drawBullet(b) {
+    rect(b.x, b.y, b.w, b.h, b.color);
+}
+
+/**
+ * Draw the score in the top-left corner.
+ */
+function drawScore() {
+    ctx.fillStyle = '#fff';
+    ctx.font = '18px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`SCORE: ${score}`, 16, 28);
+}
+
+/**
+ * Draw centered overlay text (game over / win).
+ */
+function drawOverlay(title, subtitle) {
+    // Semi-transparent backdrop
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+
+    // Title
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 48px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(title, GAME_W / 2, GAME_H / 2 - 30);
+
+    // Subtitle
+    ctx.font = '20px monospace';
+    ctx.fillStyle = '#aaa';
+    ctx.fillText(subtitle, GAME_W / 2, GAME_H / 2 + 20);
+
+    // Restart hint
+    ctx.font = '16px monospace';
+    ctx.fillStyle = '#666';
+    ctx.fillText('Press ENTER to play again', GAME_W / 2, GAME_H / 2 + 60);
+}
+
+// ──────────────────────────────────────────────────────────────────
+// 6. UPDATE FUNCTIONS
+// ──────────────────────────────────────────────────────────────────
+
+/**
+ * Move the player based on held keys.
+ */
+function updatePlayer() {
+    if (keys['ArrowLeft']  || keys['KeyA']) player.x -= PLAYER_SPEED;
+    if (keys['ArrowRight'] || keys['KeyD']) player.x += PLAYER_SPEED;
+
+    // Clamp to canvas edges
+    player.x = Math.max(0, Math.min(GAME_W - player.w, player.x));
+
+    // Shoot
+    if (player.cooldown > 0) player.cooldown--;
+    if (keys['Space'] && player.cooldown <= 0) {
+        playerBullets.push({
+            x: player.x + player.w / 2 - BULLET_W / 2,
+            y: player.y - BULLET_H,
+            w: BULLET_W,
+            h: BULLET_H,
+            color: '#0f0'
+        });
+        player.cooldown = 12;            // ~5 shots/sec at 60fps
+    }
+}
+
+/**
+ * Move player bullets upward and remove off-screen ones.
+ */
+function updatePlayerBullets() {
+    for (let i = playerBullets.length - 1; i >= 0; i--) {
+        playerBullets[i].y -= BULLET_SPEED;
+        if (playerBullets[i].y + BULLET_H < 0) {
+            playerBullets.splice(i, 1);
+        }
+    }
+}
+
+/**
+ * Move alien bullets downward and remove off-screen ones.
+ */
+function updateAlienBullets() {
+    for (let i = alienBullets.length - 1; i >= 0; i--) {
+        alienBullets[i].y += ALIEN_BULLET_SPEED;
+        if (alienBullets[i].y > GAME_H) {
+            alienBullets.splice(i, 1);
+        }
+    }
+}
+
+/**
+ * Shift all alive aliens left/right. When any hits the edge,
+ * drop the entire row down and reverse direction.
+ * Speed increases as aliens are destroyed.
+ */
+function updateAliens() {
+    const alive = aliens.filter(a => a.alive);
+    if (alive.length === 0) return;    // handled in main loop
+
+    let hitEdge = false;
+
+    for (const a of alive) {
+        a.x += alienSpeed * alienDir;
+
+        // Check edges
+        if (alienDir === 1 && a.x + a.w >= GAME_W - 10) hitEdge = true;
+        if (alienDir === -1 && a.x <= 10)             hitEdge = true;
+    }
+
+    if (hitEdge) {
+        alienDir *= -1;
+        for (const a of alive) {
+            a.y += 16;          // descend step
+        }
+    }
+}
+
+/**
+ * Aliens randomly shoot downward. Rate scales with alive count.
+ */
+function updateAlienShooting() {
+    const alive = aliens.filter(a => a.alive);
+    if (alive.length === 0) return;
+
+    // Shoot every ~60 frames, faster when fewer aliens remain
+    const interval = Math.max(20, 60 - (ALIEN_ROWS * ALIEN_COLS - alive.length));
+    if (lastAlienShoot++ < interval) return;
+    lastAlienShoot = 0;
+
+    // Pick a random alive alien
+    const shooter = alive[Math.floor(Math.random() * alive.length)];
+
+    alienBullets.push({
+        x: shooter.x + shooter.w / 2 - 2,
+        y: shooter.y + shooter.h,
+        w: 4,
+        h: 10,
+        color: '#f44'
+    });
+}
+
+/**
+ * Check collisions between player bullets and aliens (top-down).
+ */
+function checkBulletAlienCollision() {
+    for (let i = playerBullets.length - 1; i >= 0; i--) {
+        const b = playerBullets[i];
+        for (let j = aliens.length - 1; j >= 0; j--) {
+            const a = aliens[j];
+            if (!a.alive) continue;
+
+            if (b.x < a.x + a.w &&
+                b.x + b.w > a.x &&
+                b.y < a.y + a.h &&
+                b.y + b.h > a.y) {
+                a.alive = false;
+                playerBullets.splice(i, 1);
+                score += (ALIEN_ROWS - a.row) * 10;   // higher rows = more points
+                alienSpeed += SPEED_INCREMENT;
+                break;                                   // bullet gone
+            }
+        }
+    }
+}
+
+/**
+ * Check collisions between alien bullets and the player.
+ */
+function checkBulletPlayerCollision() {
+    for (const b of alienBullets) {
+        if (b.x < player.x + player.w &&
+            b.x + b.w > player.x &&
+            b.y < player.y + player.h &&
+            b.y + b.h > player.y) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Check if any alien has reached the player's row (game over).
+ */
+function checkAlienInvasion() {
+    for (const a of aliens) {
+        if (a.alive && a.y + a.h >= player.y) return true;
+    }
+    return false;
+}
+
+/**
+ * Main update loop when state is 'PLAYING'.
+ */
+function update() {
+    if (state !== 'PLAYING') return;
+
+    updatePlayer();
+    updatePlayerBullets();
+    updateAlienBullets();
+    updateAliens();
+    updateAlienShooting();
+    checkBulletAlienCollision();
+
+    // ── Win / Lose conditions ───────────────────────────────────
+    if (aliens.filter(a => a.alive).length === 0) {
+        state = 'YOU_WIN';
+    } else if (checkBulletPlayerCollision() || checkAlienInvasion()) {
+        state = 'GAME_OVER';
+    }
+}
+
+// ──────────────────────────────────────────────────────────────────
+// 7. RENDER
+// ──────────────────────────────────────────────────────────────────
+
+function draw() {
+    // Clear screen
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+
+    // Draw stars (static background)
+    drawStars();
+
+    if (state === 'PLAYING') {
+        // Draw player
+        drawPlayer(player);
+
+        // Draw bullets
+        for (const b of playerBullets) drawBullet(b);
+        for (const b of alienBullets)  drawBullet(b);
+
+        // Draw aliens
+        for (const a of aliens) drawAlien(a);
+
+        // Draw HUD
+        drawScore();
+
+    } else if (state === 'GAME_OVER') {
+        // Still draw the game under the overlay
+        for (const a of aliens) drawAlien(a);
+        drawOverlay('GAME OVER', `Final Score: ${score}`);
+
+    } else if (state === 'YOU_WIN') {
+        for (const a of aliens) drawAlien(a);
+        drawOverlay('YOU WIN!', `Final Score: ${score}`);
+    }
+}
+
+// ──────────────────────────────────────────────────────────────────
+// 8. STATIC STAR FIELD (pre-generated for performance)
+// ──────────────────────────────────────────────────────────────────
+
+const stars = [];
+for (let i = 0; i < 120; i++) {
+    stars.push({
+        x: Math.random() * GAME_W,
+        y: Math.random() * GAME_H,
+        s: Math.random() * 1.5 + 0.5
+    });
+}
+
+function drawStars() {
+    ctx.fillStyle = '#333';
+    for (const s of stars) {
+        ctx.fillRect(s.x, s.y, s.s, s.s);
+    }
+}
+
+// ──────────────────────────────────────────────────────────────────
+// 9. GAME LOOP
+// ──────────────────────────────────────────────────────────────────
+
+/**
+ * Main loop: update → draw → repeat.
+ */
+function gameLoop() {
+    update();
+    draw();
+
+    // Handle state transitions
+    if (justPressed['Enter']) {
+        if (state !== 'PLAYING') {
+            initGame();
+        }
+    }
+
+    // Clear just-pressed flags after each frame
+    for (const k in justPressed) delete justPressed[k];
+
+    requestAnimationFrame(gameLoop);
+}
+
+// ──────────────────────────────────────────────────────────────────
+// 10. START
+// ──────────────────────────────────────────────────────────────────
+
+gameLoop();
+
+</script>
+</body>
+</html>
