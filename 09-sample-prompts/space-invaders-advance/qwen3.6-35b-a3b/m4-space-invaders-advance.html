@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Invaders — Advanced Edition</title>
+  <style>
+    /* ──────────────────────────────────────────────
+       CSS — Retro arcade styling, pixelated rendering
+       ────────────────────────────────────────────── */
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      /* Custom retro "pixel" font stack */
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #050510;
+      display: block;
+      border: 2px solid #1a1a2e;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Main game canvas -->
+<canvas id="game" width="640" height="480"></canvas>
+
+<script>
+/* ============================================================
+   SPACE INVADERS — Advanced Edition
+   Single-file HTML5 Canvas game in vanilla JS.
+
+   Architecture overview:
+   1. Sprite definitions (pixel-art matrices)
+   2. Audio engine (Web Audio API retro sound effects)
+   3. Entity classes (Player, Bullet, Alien, Particle)
+   4. Game state & constants
+   5. Input handling
+   6. Collision detection
+   7. Rendering (draw everything on canvas)
+   8. Game loop (update + render per frame)
+   9. Screens (Start, Game Over, Win)
+   ============================================================ */
+
+// ────────────────────────────────────────────────────────
+// 1.  SPRITE DEFINITIONS — Pixel art drawn as 2D arrays
+//     Each number = a palette index. 0 = transparent.
+// ────────────────────────────────────────────────────────
+
+const PALETTE = {
+  0:  null,         // transparent
+  1:  '#00ff41',    // classic green
+  2:  '#00cc33',    // darker green
+  3:  '#ffffff',    // white
+  4:  '#ff00ff',    // magenta
+  5:  '#ff33ff',    // lighter magenta
+  6:  '#00ffff',    // cyan
+  7:  '#33ccff',    // lighter cyan
+  8:  '#ffff00',    // yellow (score/explosion)
+  9:  '#ff3333',    // red (danger)
+  10: '#003300',    // deep green (outline)
+  11: '#202060',    // deep blue (background)
+};
+
+/** Player ship — 13×8 pixels, green/white **/
+const SPRITE_PLAYER = [
+  [0,0,0,0,0,0,3,0,0,0,0,0,0],
+  [0,0,0,0,0,3,3,3,0,0,0,0,0],
+  [0,0,0,0,0,3,1,3,0,0,0,0,0],
+  [0,1,0,1,0,1,1,1,0,1,0,1,0],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,2,1,2,1,2,1,2,1,2,1,2,1],
+  [1,2,2,2,1,2,2,2,1,2,2,2,1],
+  [1,1,2,1,1,1,2,1,1,1,2,1,1],
+];
+
+/** Alien type 1 — crab, 16×10 pixels (2 animation frames) **/
+const ALIEN1_FRAME_A = [
+  [0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0],
+  [0,0,0,0,0,4,4,4,4,4,4,0,0,0,0,0],
+  [0,0,0,0,4,4,4,4,4,4,4,4,0,0,0,0],
+  [0,0,0,4,4,1,4,4,4,4,1,4,4,0,0,0],
+  [0,0,4,4,4,4,4,4,4,4,4,4,4,4,0,0],
+  [0,0,4,1,1,4,1,4,4,1,4,1,1,4,0,0],
+  [0,4,4,4,4,4,4,4,4,4,4,4,4,4,4,0],
+  [4,4,0,4,4,0,0,4,4,0,0,4,4,0,4,4],
+  [4,4,0,4,4,0,0,4,4,0,0,4,4,0,4,4],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+];
+
+const ALIEN1_FRAME_B = [
+  [0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0],
+  [0,0,0,0,0,4,4,4,4,4,4,0,0,0,0,0],
+  [0,0,0,0,4,4,4,4,4,4,4,4,0,0,0,0],
+  [0,0,0,4,4,1,4,4,4,4,1,4,4,0,0,0],
+  [0,0,4,4,4,4,4,4,4,4,4,4,4,4,0,0],
+  [0,0,4,1,1,4,1,4,4,1,4,1,1,4,0,0],
+  [0,4,4,4,4,4,4,4,4,4,4,4,4,4,4,0],
+  [4,4,0,4,4,0,0,4,4,0,0,4,4,0,4,4],
+  [0,0,4,4,0,0,0,0,0,0,0,0,4,4,0,0],
+  [0,0,4,0,0,0,0,0,0,0,0,0,0,4,0,0],
+];
+
+/** Alien type 2 — squid, 14×8 pixels (2 animation frames) **/
+const ALIEN2_A = [
+  [0,0,0,0,0,6,6,6,6,0,0,0,0,0],
+  [0,0,0,0,6,6,6,6,6,6,0,0,0,0],
+  [0,0,0,6,6,1,6,6,1,6,6,0,0,0],
+  [0,0,6,6,6,6,6,6,6,6,6,6,0,0],
+  [0,6,6,1,6,6,6,6,6,6,1,6,6,0],
+  [6,6,6,6,6,6,6,6,6,6,6,6,6,6],
+  [6,0,6,6,0,6,6,0,6,6,0,6,0,6],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+];
+
+const ALIEN2_B = [
+  [0,0,0,0,0,6,6,6,6,0,0,0,0,0],
+  [0,0,0,0,6,6,6,6,6,6,0,0,0,0],
+  [0,0,0,6,6,1,6,6,1,6,6,0,0,0],
+  [0,0,6,6,6,6,6,6,6,6,6,6,0,0],
+  [0,6,6,1,6,6,6,6,6,6,1,6,6,0],
+  [6,6,6,6,6,6,6,6,6,6,6,6,6,6],
+  [0,6,0,0,0,6,6,0,0,0,0,6,0,0],
+  [6,0,0,0,0,0,0,0,0,0,0,0,0,6],
+];
+
+/** Alien type 3 — octopus, 16×8 pixels (2 animation frames) **/
+const ALIEN3_A = [
+  [0,0,0,0,5,5,5,5,5,5,5,5,0,0,0,0],
+  [0,5,5,5,5,5,5,5,5,5,5,5,5,5,5,0],
+  [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],
+  [5,5,5,3,5,5,5,5,5,5,3,5,5,5,5,5],
+  [5,5,5,5,5,3,3,3,3,5,5,5,5,5,5,5],
+  [5,5,5,5,3,3,5,5,3,3,5,5,5,5,5,5],
+  [0,0,0,0,5,5,0,0,5,5,0,0,0,0,0,0],
+  [0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0],
+];
+
+const ALIEN3_B = [
+  [0,0,0,0,5,5,5,5,5,5,5,5,0,0,0,0],
+  [0,5,5,5,5,5,5,5,5,5,5,5,5,5,5,0],
+  [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],
+  [5,5,5,3,5,5,5,5,5,5,3,5,5,5,5,5],
+  [5,5,5,5,5,3,3,3,3,5,5,5,5,5,5,5],
+  [5,5,5,5,3,3,5,5,3,3,5,5,5,5,5,5],
+  [0,0,0,0,5,5,0,0,5,5,0,0,0,0,0,0],
+  [0,0,0,0,5,5,0,0,5,5,0,0,0,0,0,0],
+];
+
+/** Bullet sprite — 3×6 pixels **/
+const SPRITE_BULLET = [
+  [0,0,3,0,0,0],
+  [0,0,3,0,0,0],
+  [0,0,1,0,0,0],
+  [0,0,8,0,0,0],
+  [0,0,8,0,0,0],
+  [0,0,3,0,0,0],
+];
+
+/** Explosion particle colours — green flashes + white core **/
+const EXPLOSION_COLORS = [1, 3, 8, 5];
+
+
+// ────────────────────────────────────────────────────────
+// 2.  AUDIO ENGINE — Retro sound effects via Web Audio API
+// ────────────────────────────────────────────────────────
+
+let audioCtx = null;
+
+/** Initialise AudioContext (must be triggered by user action) */
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+/**
+ * Generate a short retro "pew" shooting sound.
+ * Uses a fast frequency sweep on a square wave.
+ */
+function playShootSound() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.08);
+  gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.08);
+}
+
+/**
+ * Generate an "explosion / alien hit" sound.
+ * Noise burst with low-pass filter.
+ */
+function playAlienHitSound() {
+  if (!audioCtx) return;
+  const bufferSize = audioCtx.sampleRate * 0.15;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+  }
+  const source = audioCtx.createBufferSource();
+  source.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+  source.connect(filter).connect(gain).connect(audioCtx.destination);
+  source.start();
+}
+
+/**
+ * Generate a "player hit / damage" sound.
+ * Low descending tone + noise.
+ */
+function playPlayerHitSound() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.3);
+  gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.3);
+
+  // Add a noise layer for impact
+  const bufSize = audioCtx.sampleRate * 0.2;
+  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1);
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+  src.connect(g).connect(audioCtx.destination);
+  src.start();
+}
+
+
+// ────────────────────────────────────────────────────────
+// 3.  ENTITY CLASSES
+// ────────────────────────────────────────────────────────
+
+/**
+ * Pixel-art drawing helper.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number[][]} sprite   — 2D array of palette indices
+ * @param {number} x            — canvas pixel X
+ * @param {number} y            — canvas pixel Y
+ * @param {number} scale        — pixels-per-sprite-tile
+ * @param {number[]} palette     — colour lookup (map index → CSS colour)
+ */
+function drawSprite(ctx, sprite, x, y, scale, palette) {
+  for (let row = 0; row < sprite.length; row++) {
+    for (let col = 0; col < sprite[row].length; col++) {
+      const idx = sprite[row][col];
+      if (idx !== 0 && palette[idx]) {
+        ctx.fillStyle = palette[idx];
+        ctx.fillRect(
+          Math.floor(x + col * scale),
+          Math.floor(y + row * scale),
+          scale, scale
+        );
+      }
+    }
+  }
+}
+
+
+/**
+ * Particle for explosion animations.
+ */
+class Particle {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.life = 20 + Math.floor(Math.random() * 15);  // frames alive
+    this.maxLife = this.life;
+    this.colorIdx = EXPLOSION_COLORS[Math.floor(Math.random() * EXPLOSION_COLORS.length)];
+    this.size = 2 + Math.floor(Math.random() * 3);
+  }
+
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vx *= 0.96;  // drag
+    this.vy *= 0.96;
+    this.life--;
+  }
+
+  get alive() { return this.life > 0; }
+}
+
+
+/**
+ * Explosion manager — spawns particles from a position.
+ */
+class Explosion {
+  constructor(x, y, count = 20) {
+    this.particles = [];
+    for (let i = 0; i < count; i++) {
+      this.particles.push(new Particle(x, y));
+    }
+  }
+
+  update() {
+    this.particles.forEach(p => p.update());
+    this.particles = this.particles.filter(p => p.alive);
+  }
+
+  draw(ctx, scale) {
+    this.particles.forEach(p => {
+      ctx.fillStyle = PALETTE[p.colorIdx];
+      ctx.fillRect(
+        Math.floor(p.x),
+        Math.floor(p.y),
+        Math.ceil(p.size),
+        Math.ceil(p.size)
+      );
+    });
+  }
+
+  get alive() { return this.particles.length > 0; }
+}
+
+
+// ────────────────────────────────────────────────────────
+// 4.  GAME STATE & CONSTANTS
+// ────────────────────────────────────────────────────────
+
+const CANVAS_W = 640;   // internal resolution (low = pixelated look)
+const CANVAS_H = 480;
+const PIXEL = 3;        // each "pixel" in sprite art = 3×3 canvas pixels
+
+// Player constants
+const PLAYER_SPEED = 4;
+const PLAYER_W = SPRITE_PLAYER[0].length * PIXEL;
+const PLAYER_H = SPRITE_PLAYER.length * PIXEL;
+
+// Bullet constants
+const BULLET_SPEED = 7;
+const BULLET_W = SPRITE_BULLET[0].length * PIXEL;
+const BULLET_H = SPRITE_BULLET.length * PIXEL;
+const BULLET_COOLDOWN = 18;  // frames between shots
+
+// Alien constants
+const ALIEN_COLS = 10;
+const ALIEN_ROWS = 5;
+const ALIEN_W = 16 * PIXEL;  // widest alien type
+const ALIEN_H = 10 * PIXEL;
+const ALIEN_PAD_X = 12;
+const ALIEN_PAD_Y = 8;
+
+// Animation
+const ALIEN_FRAME_DURATION = 30;  // frames per sprite frame
+
+// Screen shake
+let shakeX = 0, shakeY = 0;
+let shakeDuration = 0;
+
+// Stars (background)
+const stars = [];
+for (let i = 0; i < 80; i++) {
+  stars.push({
+    x: Math.random() * CANVAS_W,
+    y: Math.random() * CANVAS_H,
+    speed: 0.2 + Math.random() * 0.5,
+    brightness: Math.random()
+  });
+}
+
+
+// ────────────────────────────────────────────────────────
+// 5.  GAME OBJECTS
+// ────────────────────────────────────────────────────────
+
+let player, bullets, aliens, explosions;
+let score, lives, gameState;  // 'start', 'playing', 'gameover', 'win'
+let alienDir, alienSpeed, alienMoveTimer, alienFrame;
+let alienShootTimer;
+let frameCount = 0;
+
+/**
+ * Initialise / reset all game objects for a new game.
+ */
+function initGame() {
+  player = {
+    x: CANVAS_W / 2 - PLAYER_W / 2,
+    y: CANVAS_H - PLAYER_H - 16,
+    w: PLAYER_W,
+    h: PLAYER_H,
+    cooldown: 0,
+  };
+  bullets = [];
+  aliens = [];
+  explosions = [];
+  score = 0;
+  lives = 3;
+  alienDir = 1;  // 1 = right, -1 = left
+  alienSpeed = 0.6;  // base horizontal speed
+  alienMoveTimer = 0;
+  alienFrame = 0;
+  alienShootTimer = 0;
+  shakeDuration = 0;
+  frameCount = 0;
+
+  // Create alien grid — 5 rows × 10 columns
+  // Row 0 = top (squid), Row 1-2 = crab, Row 3-4 = octopus
+  const startX = (CANVAS_W - (ALIEN_COLS * (ALIEN_W + ALIEN_PAD_X))) / 2;
+  const startY = 60;
+  for (let row = 0; row < ALIEN_ROWS; row++) {
+    for (let col = 0; col < ALIEN_COLS; col++) {
+      aliens.push({
+        x: startX + col * (ALIEN_W + ALIEN_PAD_X),
+        y: startY + row * (ALIEN_H + ALIEN_PAD_Y),
+        row: row,
+        col: col,
+        alive: true,
+        type: row < 2 ? 2 : (row < 4 ? 1 : 3),
+      });
+    }
+  }
+}
+
+
+// ────────────────────────────────────────────────────────
+// 6.  INPUT HANDLING
+// ────────────────────────────────────────────────────────
+
+const keys = {};
+
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+
+  // Prevent page scroll with arrow keys & space
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)) {
+    e.preventDefault();
+  }
+
+  // Start / restart on Enter or Space
+  if ((e.code === 'Enter' || e.code === 'Space') && gameState !== 'playing') {
+    initAudio();
+    gameState = 'playing';
+    initGame();
+  }
+});
+
+document.addEventListener('keyup', e => {
+  keys[e.code] = false;
+});
+
+
+// ────────────────────────────────────────────────────────
+// 7.  COLLISION DETECTION — Axis-Aligned Bounding Box
+// ────────────────────────────────────────────────────────
+
+function aabb(a, b) {
+  return (
+    a.x < b.x + b.w &&
+    a.x + a.w > b.x &&
+    a.y < b.y + b.h &&
+    a.y + a.h > b.y
+  );
+}
+
+
+// ────────────────────────────────────────────────────────
+// 8.  UPDATE — game logic per frame
+// ────────────────────────────────────────────────────────
+
+function update() {
+  if (gameState !== 'playing') return;
+
+  frameCount++;
+
+  /* ── Player movement ── */
+  const moveLeft = keys['ArrowLeft'] || keys['KeyA'];
+  const moveRight = keys['ArrowRight'] || keys['KeyD'];
+  if (moveLeft) player.x -= PLAYER_SPEED;
+  if (moveRight) player.x += PLAYER_SPEED;
+  // Clamp inside canvas
+  player.x = Math.max(0, Math.min(CANVAS_W - player.w, player.x));
+
+  /* ── Player shooting ── */
+  if (player.cooldown > 0) player.cooldown--;
+  if (keys['Space'] && player.cooldown === 0) {
+    bullets.push({
+      x: player.x + player.w / 2 - BULLET_W / 2,
+      y: player.y - BULLET_H,
+      w: BULLET_W,
+      h: BULLET_H,
+    });
+    player.cooldown = BULLET_COOLDOWN;
+    playShootSound();
+  }
+
+  /* ── Update bullets ── */
+  bullets.forEach(b => b.y -= BULLET_SPEED);
+  bullets = bullets.filter(b => b.y + b.h > 0);
+
+  /* ── Alien animation frame cycling ── */
+  if (frameCount % ALIEN_FRAME_DURATION === 0) {
+    alienFrame = 1 - alienFrame;
+  }
+
+  /* ── Alien movement (step-based, speed increases with fewer aliens) ── */
+  const aliveCount = aliens.filter(a => a.alive).length;
+  // Speed up as aliens die: 0.6 base, up to ~3.0 at 1 alien
+  const speedMultiplier = 1 + (ALIEN_COLS * ALIEN_ROWS - aliveCount) * 0.18;
+  alienSpeed = 0.6 * speedMultiplier;
+  alienMoveTimer++;
+  const moveInterval = Math.max(2, Math.floor(10 / speedMultiplier));
+
+  if (alienMoveTimer >= moveInterval) {
+    alienMoveTimer = 0;
+
+    // Check if any alien is at the edge
+    let hitEdge = false;
+    aliens.forEach(a => {
+      if (!a.alive) return;
+      if (alienDir === 1 && a.x + ALIEN_W >= CANVAS_W - 8) hitEdge = true;
+      if (alienDir === -1 && a.x <= 8) hitEdge = true;
+    });
+
+    if (hitEdge) {
+      alienDir *= -1;
+      aliens.forEach(a => { a.y += 12; });  // descend
+    } else {
+      aliens.forEach(a => { a.x += alienDir * alienSpeed * 3; });
+    }
+  }
+
+  /* ── Alien shooting (random) ── */
+  alienShootTimer++;
+  if (alienShootTimer >= 60) {
+    alienShootTimer = 0;
+    const aliveAliens = aliens.filter(a => a.alive);
+    if (aliveAliens.length > 0 && Math.random() < 0.4) {
+      const shooter = aliveAliens[Math.floor(Math.random() * aliveAliens.length)];
+      // Find bottom-most alien in each column for more realistic shooting
+      bullets.push({
+        x: shooter.x + ALIEN_W / 2 - BULLET_W / 2,
+        y: shooter.y + ALIEN_H,
+        w: BULLET_W,
+        h: BULLET_H,
+        enemy: true,  // flag as enemy bullet
+        color: '#ff3333',
+      });
+    }
+  }
+
+  /* ── Update enemy bullets (falling down) ── */
+  bullets.forEach(b => {
+    if (b.enemy) b.y += 3;
+  });
+
+  /* ── Collision: player bullets vs aliens ── */
+  bullets = bullets.filter(b => {
+    if (b.enemy) return true;  // keep enemy bullets
+    let hit = false;
+    aliens.forEach(a => {
+      if (!a.alive) return;
+      const bulletBox = { x: b.x, y: b.y, w: b.w, h: b.h };
+      const alienBox = { x: a.x, y: a.y, w: ALIEN_W, h: ALIEN_H };
+      if (aabb(bulletBox, alienBox)) {
+        a.alive = false;
+        hit = true;
+        score += (4 - a.row) * 10;  // top rows worth more
+        explosions.push(new Explosion(a.x + ALIEN_W / 2, a.y + ALIEN_H / 2, 25));
+        playAlienHitSound();
+      }
+    });
+    return !hit;
+  });
+
+  /* ── Collision: enemy bullets vs player ── */
+  bullets = bullets.filter(b => {
+    if (!b.enemy) return true;
+    const bulletBox = { x: b.x, y: b.y, w: b.w, h: b.h };
+    const playerBox = { x: player.x, y: player.y, w: player.w, h: player.h };
+    if (aabb(bulletBox, playerBox)) {
+      lives--;
+      shakeDuration = 12;  // 12 frames of screen shake
+      explosions.push(new Explosion(player.x + player.w / 2, player.y + player.h / 2, 30));
+      playPlayerHitSound();
+      return false;
+    }
+    return true;
+  });
+
+  /* ── Collision: aliens touching player ── */
+  aliens.forEach(a => {
+    if (!a.alive) return;
+    const alienBox = { x: a.x, y: a.y, w: ALIEN_W, h: ALIEN_H };
+    const playerBox = { x: player.x, y: player.y, w: player.w, h: player.h };
+    if (aabb(alienBox, playerBox)) {
+      lives = 0;
+      shakeDuration = 20;
+    }
+  });
+
+  /* ── Update explosions ── */
+  explosions.forEach(e => e.update());
+  explosions = explosions.filter(e => e.alive);
+
+  /* ── Screen shake decay ── */
+  if (shakeDuration > 0) {
+    shakeX = (Math.random() - 0.5) * 6;
+    shakeY = (Math.random() - 0.5) * 6;
+    shakeDuration--;
+  } else {
+    shakeX = 0;
+    shakeY = 0;
+  }
+
+  /* ── Update stars ── */
+  stars.forEach(s => {
+    s.y += s.speed;
+    s.brightness = 0.3 + Math.sin(frameCount * 0.05 + s.x) * 0.35;
+    if (s.y > CANVAS_H) { s.y = 0; s.x = Math.random() * CANVAS_W; }
+  });
+
+  /* ── Check win / lose conditions ── */
+  const aliveCount = aliens.filter(a => a.alive).length;
+  if (aliveCount === 0) {
+    gameState = 'win';
+  }
+  if (lives <= 0) {
+    gameState = 'gameover';
+  }
+}
+
+
+// ────────────────────────────────────────────────────────
+// 9.  RENDER — draw everything on canvas
+// ────────────────────────────────────────────────────────
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+// Safety check — if canvas or context is missing, show an error
+if (!canvas) {
+  document.body.innerHTML = '<div style="color:#ff3333;padding:40px;font-family:monospace;font-size:24px;">ERROR: Canvas element not found.</div>';
+  throw new Error('Canvas element not found');
+}
+if (!ctx) {
+  document.body.innerHTML = '<div style="color:#ff3333;padding:40px;font-family:monospace;font-size:24px;">ERROR: 2D context not available.</div>';
+  throw new Error('2D context not available');
+}
+// Ensure canvas always has correct internal resolution
+if (canvas.width !== CANVAS_W || canvas.height !== CANVAS_H) {
+  canvas.width = CANVAS_W;
+  canvas.height = CANVAS_H;
+}
+
+/**
+ * Draw pixelated text with character mapping for a retro look.
+ * Each char is a small bitmap drawn at the given scale.
+ */
+function drawPixelText(ctx, text, x, y, scale, color) {
+  ctx.fillStyle = color;
+  ctx.font = `bold ${scale * 6}px 'Courier New', monospace`;
+  ctx.textBaseline = 'top';
+  ctx.fillText(text, x, y);
+}
+
+
+function render() {
+  // Scale canvas to fill window while keeping internal resolution
+  const scaleX = window.innerWidth / CANVAS_W;
+  const scaleY = window.innerHeight / CANVAS_H;
+  const scale = Math.min(scaleX, scaleY);
+  canvas.width = CANVAS_W;
+  canvas.height = CANVAS_H;
+  canvas.style.width = `${Math.floor(CANVAS_W * scale)}px`;
+  canvas.style.height = `${Math.floor(CANVAS_H * scale)}px`;
+
+  // Apply screen shake
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+
+  // ── Clear background ──
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  // ── Draw stars ──
+  stars.forEach(s => {
+    const alpha = Math.floor(s.brightness * 255).toString(16).padStart(2, '0');
+    ctx.fillStyle = `rgba(200,210,255,${s.brightness})`;
+    ctx.fillRect(Math.floor(s.x), Math.floor(s.y), 1, 1);
+  });
+
+  // ── Draw ground line ──
+  ctx.fillStyle = '#00ff41';
+  ctx.fillRect(0, CANVAS_H - 20, CANVAS_W, 1);
+  ctx.fillStyle = '#00cc33';
+  ctx.fillRect(0, CANVAS_H - 18, CANVAS_W, 1);
+
+  /* ── Draw player ── */
+  drawSprite(ctx, SPRITE_PLAYER, player.x, player.y, PIXEL, PALETTE);
+
+  /* ── Draw bullets ── */
+  bullets.forEach(b => {
+    if (b.enemy) {
+      // Enemy bullets — red pixels
+      ctx.fillStyle = '#ff3333';
+      for (let py = 0; py < 6; py++) {
+        ctx.fillRect(Math.floor(b.x + 1), Math.floor(b.y + py), 1, 1);
+      }
+    } else {
+      drawSprite(ctx, SPRITE_BULLET, b.x, b.y, PIXEL, PALETTE);
+    }
+  });
+
+  /* ── Draw aliens ── */
+  const alienSprites = {
+    1: alienFrame === 0 ? ALIEN1_FRAME_A : ALIEN1_FRAME_B,
+    2: alienFrame === 0 ? ALIEN2_A : ALIEN2_B,
+    3: alienFrame === 0 ? ALIEN3_A : ALIEN3_B,
+  };
+  aliens.forEach(a => {
+    if (!a.alive) return;
+    const sprite = alienSprites[a.type] || ALIEN1_FRAME_A;
+    drawSprite(ctx, sprite, a.x, a.y, PIXEL, PALETTE);
+  });
+
+  /* ── Draw explosions ── */
+  explosions.forEach(e => e.draw(ctx, 1));
+
+  /* ── HUD: Score & Lives ── */
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 18px "Courier New", monospace';
+  ctx.textBaseline = 'top';
+  ctx.fillText(`SCORE: ${score.toString().padStart(6, '0')}`, 10, 8);
+
+  // Lives as small ship icons
+  for (let i = 0; i < lives; i++) {
+    // Mini sprite (scale = 1.5)
+    drawSprite(ctx, SPRITE_PLAYER, CANVAS_W - 30 - i * 28, 6, Math.floor(PIXEL * 0.5), PALETTE);
+  }
+
+  // Alien count
+  const aliveCount = aliens.filter(a => a.alive).length;
+  ctx.fillStyle = '#888888';
+  ctx.font = '12px "Courier New", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`ENEMIES: ${aliveCount}`, CANVAS_W / 2, 8);
+  ctx.textAlign = 'left';
+
+  // ── Draw game states ──
+
+  if (gameState === 'start') {
+    drawStartScreen();
+  } else if (gameState === 'gameover') {
+    drawGameOverScreen();
+  } else if (gameState === 'win') {
+    drawWinScreen();
+  }
+
+  // ── Debug indicator — bright red dot in bottom-right corner ──
+  // If you see this dot, the canvas is rendering. If all you see is black, the canvas isn't displaying.
+  ctx.fillStyle = '#ff3333';
+  ctx.fillRect(CANVAS_W - 8, CANVAS_H - 8, 6, 6);
+
+  ctx.restore();
+}
+
+
+/** Start / title screen */
+function drawStartScreen() {
+  // Full-opacity background so title is always visible
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  // Title
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#00ff41';
+  ctx.font = 'bold 48px "Courier New", monospace';
+  ctx.fillText('SPACE INVADERS', CANVAS_W / 2, 140);
+
+  // Subtitle
+  ctx.fillStyle = '#ff00ff';
+  ctx.font = 'bold 16px "Courier New", monospace';
+  ctx.fillText('— Advanced Edition —', CANVAS_W / 2, 195);
+
+  // Draw a row of sample aliens
+  const sampleX = CANVAS_W / 2 - 200;
+  const sampleY = 240;
+  const sprites = [ALIEN1_FRAME_A, ALIEN2_A, ALIEN3_A];
+  const labels = ['30 PTS', '20 PTS', '10 PTS'];
+  sprites.forEach((sp, i) => {
+    drawSprite(ctx, sp, sampleX + i * 120, sampleY, Math.floor(PIXEL * 0.8), PALETTE);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '12px "Courier New", monospace';
+    ctx.fillText(labels[i], sampleX + i * 120 + 30, sampleY + 40);
+  });
+
+  // Controls
+  ctx.fillStyle = '#00ffff';
+  ctx.font = '14px "Courier New", monospace';
+  ctx.fillText('← →  or  A / D  —  Move', CANVAS_W / 2, 330);
+  ctx.fillText('SPACE  —  Fire', CANVAS_W / 2, 355);
+
+  // Blinking "Press Enter"
+  if (Math.floor(frameCount / 30) % 2 === 0) {
+    ctx.fillStyle = '#ffff00';
+    ctx.font = 'bold 20px "Courier New", monospace';
+    ctx.fillText('[ PRESS ENTER OR SPACE TO START ]', CANVAS_W / 2, 410);
+  }
+  ctx.textAlign = 'left';
+}
+
+
+/** Game Over screen */
+function drawGameOverScreen() {
+  ctx.fillStyle = '#0a0505';
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  ctx.textAlign = 'center';
+
+  // Glitchy red title
+  ctx.fillStyle = '#ff3333';
+  ctx.font = 'bold 56px "Courier New", monospace';
+  ctx.fillText('GAME OVER', CANVAS_W / 2, 160);
+
+  // Score
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px "Courier New", monospace';
+  ctx.fillText(`FINAL SCORE: ${score.toString().padStart(6, '0')}`, CANVAS_W / 2, 240);
+
+  // Message
+  ctx.fillStyle = '#ff00ff';
+  ctx.font = '16px "Courier New", monospace';
+  ctx.fillText('THE ALIENS HAVE WON.', CANVAS_W / 2, 300);
+  ctx.fillStyle = '#aaaaaa';
+  ctx.fillText('Your ship has been destroyed.', CANVAS_W / 2, 325);
+
+  if (Math.floor(frameCount / 30) % 2 === 0) {
+    ctx.fillStyle = '#ffff00';
+    ctx.font = 'bold 18px "Courier New", monospace';
+    ctx.fillText('[ PRESS ENTER OR SPACE TO RETRY ]', CANVAS_W / 2, 400);
+  }
+  ctx.textAlign = 'left';
+}
+
+
+/** Win screen */
+function drawWinScreen() {
+  ctx.fillStyle = '#050a05';
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  ctx.textAlign = 'center';
+
+  // Green victory text
+  ctx.fillStyle = '#00ff41';
+  ctx.font = 'bold 56px "Courier New", monospace';
+  ctx.fillText('YOU WIN!', CANVAS_W / 2, 160);
+
+  // Score
+  ctx.fillStyle = '#ffff00';
+  ctx.font = 'bold 28px "Courier New", monospace';
+  ctx.fillText(`SCORE: ${score.toString().padStart(6, '0')}`, CANVAS_W / 2, 240);
+
+  // Remaining lives bonus
+  const bonus = lives * 100;
+  ctx.fillStyle = '#00ffff';
+  ctx.font = '18px "Courier New", monospace';
+  ctx.fillText(`LIVES BONUS: +${bonus}`, CANVAS_W / 2, 290);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 22px "Courier New", monospace';
+  ctx.fillText(`TOTAL: ${score + bonus}`, CANVAS_W / 2, 330);
+
+  // Message
+  ctx.fillStyle = '#ff00ff';
+  ctx.font = '14px "Courier New", monospace';
+  ctx.fillText('ALL ALIENS DESTROYED!', CANVAS_W / 2, 370);
+
+  if (Math.floor(frameCount / 30) % 2 === 0) {
+    ctx.fillStyle = '#ffff00';
+    ctx.font = 'bold 18px "Courier New", monospace';
+    ctx.fillText('[ PRESS ENTER OR SPACE TO PLAY AGAIN ]', CANVAS_W / 2, 420);
+  }
+  ctx.textAlign = 'left';
+}
+
+
+// ────────────────────────────────────────────────────────
+// 10. GAME LOOP
+// ────────────────────────────────────────────────────────
+
+gameState = 'start';
+initGame();  // set up objects for the start screen
+
+/** Main game loop — called every frame via requestAnimationFrame */
+function gameLoop() {
+  update();
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
+
+
+// ────────────────────────────────────────────────────────
+// WINDOW RESIZE — handle dynamically
+// ────────────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  // Canvas auto-scales inside render() based on window size.
+  // No action needed here.
+});
+
+</script>
+</body>
+</html>
