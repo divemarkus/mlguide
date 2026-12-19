@@ -1,6 +1,8 @@
 # Splash + Pi on Apple Silicon
 
-Impressive codingt experience using [Splash](https://github.com/incoai/splash) as the local inference runner and [Pi](https://pi.dev/) as the coding agent on my MacBook Pro with an M4 Max and 36 GB of unified memory. I used this setup while working on a browser-based **Space Invaders** game.
+Currently for Apple Macbook M3 and above, as of December 18, 2026
+
+Impressive coding experience using [Splash](https://github.com/incoai/splash) as the local inference runner and [Pi](https://pi.dev/) as the coding agent on my MacBook Pro with an M4 Max and 36 GB of unified memory. I used this setup while working on a browser-based **Space Invaders** game.
 
 Splash handled the local model and exposed it to Pi, while Pi worked in the project directory as a terminal coding agent. The combination made it possible to keep inference on the Mac and use the same agent workflow I would use with a remote model. The screenshot below captures Splash serving Qwen3.6-35B-A3B while Pi is open in the Space Invaders project.
 
@@ -39,11 +41,14 @@ curl -fsSL https://pi.dev/install.sh | sh
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 ```
 
+## Start 
+- Start Splash by running the App.
+- Download the required models. 
+- Splash Desktop App (Server) to change working directory, then launch "coding" plus pick "Pi" as coding agent. 
+- That's it, no need to proceed further instructions below.
 
-> Start Splash first and download the required models. Splash Desktop App to change working directory, then launch "coding" plus pick "Pi" as coding agent. That's it, no need to proceed further instructions below.
 
-
-Also, you can start Pi from the code directory you want it to work in:
+You can start Pi from the code directory you want it to work in:
 
 ```bash
 cd /path/to/space-invaders
