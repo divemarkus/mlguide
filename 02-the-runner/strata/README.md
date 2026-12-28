@@ -1,183 +1,121 @@
-# Strata: local AI across your Mac and RTX 3090 Ti PC
+# Strata: a local AI desktop for Mac and PC
 
-[Strata](https://github.com/niko1221/strata) is an open source local inference app and engine for macOS, Windows, and Linux. It downloads and runs supported models on your own hardware, then serves them through local APIs that chat apps and coding agents can use.
+[Strata](https://github.com/niko1221/strata) is a desktop app and inference engine for running AI models on your own computer. It brings together model setup, local chat, a built-in coding agent, hardware monitoring, and APIs for connecting other coding tools.
 
-For a two-computer setup, a useful division of work is:
+This makes Strata useful across a MacBook and a Windows PC with an **RTX 3090 Ti**: choose which machine runs the model, then use the agent interface that fits the work. The model can stay local on one computer, or a Mac can send requests to a model hosted by the PC over a private LAN.
 
-- **RTX 3090 Ti PC:** runs the Strata model server and uses its NVIDIA GPU.
-- **Mac:** holds your project checkout and runs coding agents such as Pi, Claude Code, or Codex.
-- **Private LAN:** carries prompts and model responses between the Mac and the PC. No hosted model API is needed.
-
-The agent can edit files on the Mac while inference runs on the PC. You can also run Strata locally on the Mac and use a Mac-compatible model when you want both the project and inference to stay on one machine.
-
-## How the pieces fit
+## The product in one picture
 
 ```mermaid
 flowchart LR
-    subgraph MAC[Mac · project and coding tools]
-        Repo[Project files]
+    subgraph MAC[Mac · project and optional local inference]
+        Workspace[Project checkout]
         Pi[Pi]
         Claude[Claude Code]
         Codex[Codex CLI]
+        MacAPI[Optional local Strata API]
+        MacModel[Optional Strata model<br/>Apple Silicon · Metal]
+        MacAPI --> MacModel
+        Workspace --> Pi
+        Workspace --> Claude
+        Workspace --> Codex
     end
 
-    subgraph LAN[Private home or office LAN]
-        API[Strata API<br/>authenticated local network access]
-    end
-
-    subgraph PC[PC · RTX 3090 Ti]
-        DSH[DeepSeek Harness<br/>Strata desktop app]
-        Engine[Strata inference engine]
+    subgraph PC[Windows PC · RTX 3090 Ti]
+        DSH[Strata desktop app<br/>DeepSeek Harness]
+        API[Strata local model API]
+        Engine[Inference engine · CUDA]
         Model[Selected local model]
-        VRAM[24 GB VRAM + system RAM]
-        Engine --> Model
-        Model --> VRAM
+        DSH --> API
+        API --> Engine --> Model
     end
 
-    Pi --> API
-    Claude --> API
-    Codex --> API
-    DSH --> Engine
-    API --> Engine
-    Repo -. agent tools read and edit .-> Pi
-    Repo -. agent tools read and edit .-> Claude
-    Repo -. agent tools read and edit .-> Codex
+    Pi -. if inference stays on Mac .-> MacAPI
+    Pi -. private LAN to PC .-> API
+    Claude -. private LAN .-> API
+    Codex -. private LAN .-> API
 ```
 
-In the cross-machine layout, the coding agent runs where your project files are, while the model runs where the GPU is. Strata speaks OpenAI-compatible and Anthropic-compatible APIs; its `strata connect` command can generate connection settings for supported agents.
+**Agent and model are separate parts.** The agent provides the coding workflow and tools. Strata loads the model and generates its responses on the selected hardware. The project files stay on the computer where the coding agent is working.
 
-## What Strata provides
+## Start with the full desktop app
 
-Strata brings together a desktop app, an inference engine, model setup, and API serving:
+The desktop app is the easiest way to understand Strata. It gives you a graphical home for:
 
-- **Desktop app:** choose and download models, chat, and monitor the running engine.
-- **Hardware-specific inference:** Apple Silicon uses a Metal engine; supported NVIDIA PCs use a CUDA engine. The app downloads or installs the right engine for the machine.
-- **Model and memory planning:** choose a model pack based on available VRAM and RAM. Some supported models can use system RAM when they exceed GPU memory, with a speed tradeoff.
-- **Agent APIs:** expose local OpenAI-compatible and Anthropic-compatible endpoints for coding tools.
-- **Terminal tools:** `strata launch` starts and manages a server, and `strata connect` prints or writes settings for agent clients.
+- finding, downloading, and managing supported models
+- starting and monitoring local inference
+- chatting with a model before connecting an agent
+- using Strata’s built-in **DeepSeek Harness** for coding tasks
+- configuring access to the model API
 
-A model’s download size is not its complete memory requirement. Context length, KV cache, draft/vision sidecars, runtime buffers, and other apps also use memory. On a 24 GB RTX 3090 Ti, start with a model pack marked for 24 GB class hardware and a moderate context; use Strata’s fit guidance and monitor VRAM during load.
+Download the installer for your operating system from the [latest Strata release](https://github.com/niko1221/strata/releases/latest). The app installs a hardware-appropriate inference engine and guides you through choosing a model. The small Terminal companion is optional; it is useful when you want commands such as `strata connect` to configure Pi, Claude Code, and Codex.
 
-## DeepSeek Harness: the built-in coding agent
+## DeepSeek Harness: an agent already inside Strata
 
-**DeepSeek Harness (DSH)** is an agent experience bundled with the Strata desktop app. It is separate from the model: the name does not mean you must use a DeepSeek-branded model or send requests to DeepSeek’s hosted service.
+Strata includes [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), an open-source, plugin-based agent interface. It gives a model a workspace and tools so it can inspect project files, make edits, and run coding tasks through a conversation. Plugins can add tools and integrations to the workflow.
 
-The harness is the part that turns a model into a coding assistant. It manages a conversation, supplies tools, and lets the model ask the agent to inspect a project, make changes, or run commands. Strata’s release includes a pinned Harness component, so it is installed with the app rather than set up as a separate cloud account or separate model server.
+The word “DeepSeek” here names the harness project. It does **not** require a DeepSeek cloud account or a DeepSeek-hosted model. Choose a model served locally by Strata and the harness can use that local model. Strata packages a pinned Harness build with its app, so it is available as part of the desktop experience.
 
-For a local-only session, select a model served by Strata and open a local project/workspace in the Harness. Keep the model provider pointed at Strata’s local server. The model does the reasoning on the selected local hardware; the harness runs tools on the computer where the workspace is open. DeepSeek Harness also has a plugin-based architecture, so tools and integrations can be added to its workflow.
+A simple way to start is to open Strata, download a compatible model, confirm that local chat works, and then open a project in the built-in coding harness. This lets you try the full local coding loop without first installing a separate agent.
 
-> **Harness vs. model:** DeepSeek Harness is an agent application. A model such as Qwen, DeepSeek, or another Strata-supported model is the engine it talks to. You can use the Harness with local models without using a cloud model API.
+## Windows PC and macOS roles
 
-## Use Pi, Claude Code, or Codex with a local Strata model
-
-The same Strata server can serve different coding tools. Install each agent separately on the Mac (or on the PC if that is where your project and terminal are), then configure it to use Strata. Strata documents `pi`, `claude-code`, and `codex` as supported `strata connect` targets.
-
-### 1. Install and start Strata on the PC
-
-Install the [Strata desktop app](https://github.com/niko1221/strata/releases/latest) on the Windows or Linux RTX 3090 Ti PC, choose a model pack that fits, and confirm local chat works. The desktop app includes the DeepSeek Harness.
-
-To let agents on the Mac reach the PC’s model, install Strata’s Terminal companion on the PC too. The desktop app and Terminal can share Strata’s installed engine and model files. On Windows, use PowerShell:
-
-```powershell
-irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex
-```
-
-Open a new terminal after installation, then start Strata with LAN access:
-
-```bash
-strata launch --access lan
-```
-
-Follow the prompts to select the model and start serving. Strata creates an API key and prints the PC address. Keep both private. Allow the server through the PC firewall only on your trusted private network. Do not use Strata’s public tunnel options for this local-only setup.
-
-For Linux, install the Terminal with the [official install instructions](https://github.com/niko1221/strata/blob/main/docs/INSTALL.md) before running the same `strata launch --access lan` command.
-
-The server address is printed by Strata. It will usually look like:
-
-```text
-http://192.168.1.50:8080
-```
-
-Use the actual address and port shown on your PC. See the [official install guide](https://github.com/niko1221/strata/blob/main/docs/INSTALL.md) for platform details and updates.
-
-### 2. Install the Strata Terminal on the Mac
-
-`strata connect` is provided by Strata’s Terminal install. On macOS, install it with the official command:
-
-```bash
-curl -fsSL --connect-timeout 15 --max-time 120 \
-  https://github.com/Niko1221/Strata/releases/latest/download/install.sh \
-  -o install.sh && sh install.sh
-```
-
-Open a new Terminal if needed, then confirm the command is available:
-
-```bash
-strata --version
-strata connect
-```
-
-### 3. Point an agent at the PC’s local endpoint
-
-From the Mac, run the adapter for the agent you want to use. Replace the example address and key with the values shown by the PC, and set `MODEL_NAME_FROM_STRATA` to the model name reported by the running server:
-
-```bash
-strata connect pi \
-  --url http://192.168.1.50:8080 \
-  --key 'YOUR_STRATA_API_KEY' \
-  --model 'MODEL_NAME_FROM_STRATA' \
-  --write
-```
-
-For Claude Code or Codex, use their corresponding adapter names:
-
-```bash
-strata connect claude-code --url http://192.168.1.50:8080 --key 'YOUR_STRATA_API_KEY' --model 'MODEL_NAME_FROM_STRATA' --write
-strata connect codex       --url http://192.168.1.50:8080 --key 'YOUR_STRATA_API_KEY' --model 'MODEL_NAME_FROM_STRATA' --write
-```
-
-`strata connect` prints the configuration first; `--write` asks before updating the agent’s local configuration and backs up files it replaces. Review the displayed values and keep the key out of source control. You can check a connection with:
-
-```bash
-strata connect pi --url http://192.168.1.50:8080 --key 'YOUR_STRATA_API_KEY' --model 'MODEL_NAME_FROM_STRATA' --check
-```
-
-Repeat with `claude-code` or `codex` to test those clients. Then open your project directory on the Mac and start the agent there. The agent’s file and shell tools operate on that local checkout; Strata performs model inference on the PC.
-
-### What “local-only” means here
-
-With this layout, prompts go over your private LAN to your own Strata server, and inference runs on your RTX 3090 Ti. They do not need to go to a hosted model API. Model files, installers, and agent packages generally need internet access for initial downloads and updates; once installed and downloaded, local inference can run without a cloud model service.
-
-For a fully local-only configuration:
-
-- Choose the Strata endpoint and model in each client; do not select a hosted provider.
-- Use the PC’s LAN address and Strata API key, not a tunnel or cloud endpoint.
-- Keep the server behind your private network and firewall it to trusted devices.
-- Remember that an agent’s tools can still use the network if you ask them to or enable plugins that do so.
-
-## Using both computers independently
-
-You can also install Strata on both the Mac and PC. Each machine can run its own compatible local model and serve agents on that machine. This gives you a smaller Mac-side option for travel or quiet tasks and a GPU-backed PC option for larger models.
-
-The model choices are not automatically interchangeable across hardware. Strata uses different backends for Apple Silicon and NVIDIA, and not every model pack supports both. Check each model’s current compatibility and memory notes before downloading it to both systems. To use the PC’s model from the Mac, configure the Mac-side agent to the PC’s LAN endpoint as above.
-
-## Quick reference
-
-| Piece | Runs where | Job |
+| | Windows PC with RTX 3090 Ti | Apple Silicon Mac |
 |---|---|---|
-| Strata engine + model | PC with RTX 3090 Ti, or Mac when running a Mac-local model | Generates responses locally |
-| DeepSeek Harness | Strata desktop app and its chosen workspace | Built-in agent UI and tool workflow |
-| Pi / Claude Code / Codex | The computer containing the project checkout | Coding-agent interface and local file/command tools |
-| Strata API | Same machine as the model server, optionally reachable over trusted LAN | Connects agents to local inference |
+| **Strata download** | Windows desktop installer from [Releases](https://github.com/niko1221/strata/releases/latest) | macOS arm64 DMG from [Releases](https://github.com/niko1221/strata/releases/latest) |
+| **Hardware path** | NVIDIA GPU through CUDA; RTX 30-series cards are supported | Apple Silicon through Metal; M1 or newer, macOS 15 or newer |
+| **Good role in this setup** | Host larger or faster local models using the 3090 Ti’s 24 GB VRAM, with system RAM available for supported overflow modes | Keep project files and coding tools nearby; run a Mac-compatible local model when you want inference on the Mac |
+| **First setup** | Install the app, choose a pack that fits, and let Strata set up its engine | Install the app, select a model compatible with Apple Silicon, and let Strata set up its Metal engine |
 
-## Further reading
+Model packs are hardware-specific. A model’s download size is not its full memory requirement: context, cache, runtime buffers, and helper files also take memory. Check Strata’s compatibility and fit guidance for each machine. If the PC serves a model to the Mac, inference uses the PC GPU; the agent’s file and command tools still work in the project checkout on the Mac.
 
-- [Strata project](https://github.com/niko1221/strata)
+## Use Pi, Claude Code, and Codex with Strata
+
+Strata can also be the local model backend for agents you already use:
+
+| Agent | How it connects | Where its coding tools run |
+|---|---|---|
+| **Pi** | OpenAI-compatible local model endpoint | In the terminal on the machine with your project |
+| **Claude Code** | Anthropic-compatible local endpoint | In the terminal or IDE on the machine with your project |
+| **Codex CLI** | Strata’s supported Codex adapter and local endpoint | In the terminal on the machine with your project |
+
+Install each agent as its own tool, then use Strata’s optional Terminal companion to view or write the matching connection settings:
+
+```bash
+strata connect pi
+strata connect claude-code
+strata connect codex
+```
+
+For a cross-machine setup, start the Strata model on the PC, enable **Share with other devices** in the desktop app, and use the displayed LAN endpoint and API key when configuring an agent on the Mac. The Terminal companion’s `strata connect` command can generate and check the agent-specific configuration. Keep the key private and limit access to your trusted LAN.
+
+To keep inference local, make sure each agent is configured for the Strata endpoint and a model served by Strata. Do not select a hosted provider or use a cloud endpoint. Pi, Claude Code, and Codex remain separate applications; Strata provides their model connection.
+
+## Two ways to use the Mac and PC together
+
+### Run the built-in Harness on the PC
+
+Use the Strata desktop app and DeepSeek Harness on the RTX 3090 Ti PC. The model, harness, and project workspace can all stay on the PC. This is the most direct way to explore Strata’s full desktop experience.
+
+### Keep the project and agent on the Mac
+
+Open your project on the Mac and run Pi, Claude Code, or Codex there. Let Strata serve the selected local model from the PC over your private LAN. The Mac handles the repository tools while the PC handles model inference.
+
+You can also run Strata separately on each machine. That gives you a Mac-local option and a PC-local option; each model must support the hardware where it runs. Models do not automatically move between Metal and CUDA just because both computers run Strata.
+
+## Local means local inference
+
+Prompts sent to a local Strata model are processed by your own computer, or by your own PC over your LAN. You do not need a cloud model service for this workflow. Downloading Strata, agent applications, and model files may need internet access initially; after setup, local inference can work without sending prompts to a hosted model.
+
+The agent’s tools and plugins are separate from inference. They can access the network if configured or asked to do so, so avoid enabling cloud-backed tools when you need the entire workflow to stay offline.
+
+## Learn more
+
+- [Strata project and downloads](https://github.com/niko1221/strata)
 - [Strata installation guide](https://github.com/niko1221/strata/blob/main/docs/INSTALL.md)
-- [Strata terminal launch and connect guide](https://github.com/niko1221/strata/blob/main/docs/TERMINAL_LAUNCH.md)
+- [Strata terminal launch and agent connections](https://github.com/niko1221/strata/blob/main/docs/TERMINAL_LAUNCH.md)
 - [Strata on Apple Silicon](https://github.com/niko1221/strata/blob/main/docs/MAC.md)
-- [Strata AI and provider reference](https://github.com/niko1221/strata/blob/main/docs/AI_REFERENCE.md)
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 - [Pi](https://pi.dev/)
 - [Claude Code](https://code.claude.com/docs/en/overview)
 - [Codex CLI](https://github.com/openai/codex)
+- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
