@@ -82,6 +82,10 @@ For the surface approach to a site, use the reference-point/bearing tools while 
 | **Garmin Connect** | Pair/manage the watch, sync general device data, update settings and software, and use broader activity/navigation functions. It complements Garmin Dive rather than replacing the dive log. [Garmin Connect](https://connect.garmin.com/) |
 | **Garmin Explore** | Mk3 series is supported for trip planning and activity review. Use it for outdoor waypoints, routes, and offline planning; verify which map content syncs to the watch versus staying app-only. [Garmin Explore compatibility](https://support.garmin.com/en-US/?faq=o2VcUgraJX4twZzO1ME7z9) · [Garmin Explore app](https://www.garmin.com/exploreapp) |
 
+![Garmin Dive app screenshot showing dive log synchronization and review](https://res.garmin.com/en/products/010-GDIVE-00/g/garmin_app_product_05-a48fc8ce-6b66-44a0-b170-41ffcf2af0a3.jpg)
+
+*Garmin Dive’s phone app view for syncing and reviewing Descent dive logs.*
+
 **Connectivity reality:** Garmin Dive can sync a completed dive when the phone and watch reconnect. Do the map downloads and account setup before you travel; do not assume live phone access at a remote boat or island.
 
 ## End and review the dive
