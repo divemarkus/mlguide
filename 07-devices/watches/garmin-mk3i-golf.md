@@ -24,7 +24,7 @@ Garmin notes that the standard green numbers are to front, middle, and back—no
 
 ### The night before
 
-- **Check worldwide course coverage, then sync the course.** Garmin says its CourseView directory contains **more than 43,000 golf courses worldwide**. That is broad global coverage, not a guarantee that every course or the latest redesign is mapped. Before a golf trip, search for the exact course and confirm it is on the watch. Garmin’s course download/update instructions are [here](https://support.garmin.com/en-US/?faq=1MNU4rGtXT98VysfHA86q6); you can [report inaccurate or outdated mapping](https://support.garmin.com/en-US/?faq=1MNU4rGtXT98VysfHA86q6). The watch can select a nearby course after acquiring satellites; if more than one is nearby, choose the correct course yourself. [Garmin: Playing Golf](https://www8.garmin.com/manuals/apac/webhelp/descentmk3series/EN-SG/GUID-0E8F69B4-4A9E-46F9-8A48-B45394938A5B-9645.html)
+- **Check worldwide course coverage, then sync the course.** Garmin’s current public support and app pages say its CourseView/Garmin Golf directory covers **more than 43,000 golf courses worldwide**. You may see the library described as around **47,000** elsewhere, but I could not verify that as Garmin’s current published figure. Coverage is worldwide, not a guarantee that every course or latest redesign is mapped. Before a golf trip, search for the exact course and confirm it is on the watch. See Garmin’s [course update instructions](https://support.garmin.com/en-US/?faq=1MNU4rGtXT98VysfHA86q6) and [missing-course guidance](https://support.garmin.com/en-AU/?faq=HoHA9hhS4Z6TSGBIXXfl6A). The watch can select a nearby course after acquiring satellites; if more than one is nearby, choose the correct course yourself. [Garmin: Playing Golf](https://www8.garmin.com/manuals/apac/webhelp/descentmk3series/EN-SG/GUID-0E8F69B4-4A9E-46F9-8A48-B45394938A5B-9645.html)
 - **Charge and check the display.** Make sure the watch has enough battery for the day and decide which golf data pages you want readily accessible.
 - **Set a useful driver distance.** This drives the arc shown on the hole screen. Enter a realistic on-course distance that represents your normal tee shot, not your longest carry.
 - **Choose the wrist and club tracking setup.** For AutoShot, wear the watch on your leading wrist. Enable **Club Prompt** if you want to build per-club statistics and Virtual Caddie history; Approach CT10 sensors are the alternative.
@@ -35,6 +35,23 @@ Garmin notes that the standard green numbers are to front, middle, and back—no
 2. Select the course, scoring option, and tee box. Verify the hole number and that the map matches the hole you are standing on.
 3. Review front, middle, and back of green; use **Up/Down** to inspect hazard and layup pages.
 4. If you use Virtual Caddie, confirm that **Big Numbers** and **Tournament Mode** are off. It also needs five rounds with Club Prompt or CT10 tracking and uploaded scorecards. [Garmin: Virtual Caddie requirements](https://support.garmin.com/en-US/?faq=sjA1cXNnKf0nLANJY3T627)
+
+### Install Garmin Golf on your phone
+
+If you already use **Garmin Connect**, keep it: it is the app that pairs and syncs the watch. Add **Garmin Golf** as the golf companion. Garmin Golf receives scorecards and club/round data, supports the Mk3i’s connected golf features, and is required for Virtual Caddie; the Wind feature also requires a Garmin Golf connection.
+
+1. Install [Garmin Golf for iPhone](https://apps.apple.com/us/app/garmin-golf/id1192480582) or [Garmin Golf for Android](https://play.google.com/store/apps/details?id=com.garmin.android.apps.golf).
+2. Sign in with the same Garmin account used in Garmin Connect.
+3. Open Garmin Connect and confirm the Mk3i is connected and synced. Then open Garmin Golf and check **Profile → My Devices** for the watch connection.
+4. Leave the phone paired for connected data such as wind and automatic scorecard upload. The watch’s GPS golf yardages and course map are on the watch; Garmin Golf complements them with synced round history and connected features.
+
+![Garmin Golf app course statistics screen](https://res.garmin.com/en/products/010-GOLF-00/g/75525-3-Course-Stats.jpg)
+
+*Garmin Golf app screenshot: use the phone after the round to review course and performance statistics.*
+
+![Garmin Golf app scorecard and round review screen](https://res.garmin.com/en/products/010-GOLF-00/g/31766-1-2-df9667ad-f18f-4191-9bfb-7b16ea8a36f0.jpg)
+
+*Garmin’s app also brings compatible device scorecards and shot history together. Basic golf use does not require a paid membership; some extras, such as Green Contours on select courses, do.* [Garmin Golf app features](https://support.garmin.com/en-US/?faq=bwSxxYpP6Q1D2rvP06jL08)
 
 ## Hole map: what you’re seeing
 
