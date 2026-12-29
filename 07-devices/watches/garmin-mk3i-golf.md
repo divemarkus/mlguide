@@ -20,37 +20,87 @@ The **Descent Mk3i** is also a capable golf GPS watch. For an experienced player
 
 Garmin notes that the standard green numbers are to front, middle, and back—not the day’s exact pin. To get closer to the actual hole location, use **View Green** and move the flag. [Garmin: Playing Golf](https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/GUID-0E8F69B4-4A9E-46F9-8A48-B45394938A5B-9645.html) · [Garmin: Moving the Flag](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-6F0DED41-AC66-49BD-867C-DE0E857E2E45.html)
 
-## Before the round
+## Before you tee off
 
-1. **Keep the watch and course data current.** Pair the Mk3i with Garmin Connect and Garmin Golf, sync the watch, and make sure the course is available. Some Garmin watches have CourseView courses preloaded; courses can also be downloaded through Garmin’s apps. [Garmin course-map overview](https://support.garmin.com/en-SG/?faq=q7QAQ14mhc0BbZ4e4e6fF8)
-2. **Start Golf outdoors and wait for satellites.** From the watch face press **START → Golf**, select the course if prompted, choose the tee, and let the watch establish your position before relying on yardages. It can select a nearby course automatically when there is only one candidate.
-3. **Set a realistic driver distance.** This supports the hole-screen reference arc; use a representative on-course distance rather than a best-ever carry.
-4. **Turn on Club Prompt if you want club history and Virtual Caddie.** Find it in the Golf activity settings. Alternatively, pair Approach CT10 sensors. Wear the watch on your **leading wrist** for the best automatic shot detection, and sync each completed scorecard through Garmin Golf.
-5. **Choose a scoring mode intentionally.** Garmin says Virtual Caddie is unavailable with **Big Numbers** or **Tournament Mode** enabled. [Garmin: Virtual Caddie requirements](https://support.garmin.com/en-US/?faq=sjA1cXNnKf0nLANJY3T627)
+### The night before
 
-## Use the map to plan the shot
+- **Sync the course and watch.** Pair with Garmin Connect and Garmin Golf, sync the Mk3i, and confirm that your course map is available. Garmin says the watch can select a nearby course after acquiring satellites; if more than one is nearby, choose the correct course yourself. [Garmin: Playing Golf](https://www8.garmin.com/manuals/apac/webhelp/descentmk3series/EN-SG/GUID-0E8F69B4-4A9E-46F9-8A48-B45394938A5B-9645.html)
+- **Charge and check the display.** Make sure the watch has enough battery for the day and decide which golf data pages you want readily accessible.
+- **Set a useful driver distance.** This drives the arc shown on the hole screen. Enter a realistic on-course distance that represents your normal tee shot, not your longest carry.
+- **Choose the wrist and club tracking setup.** For AutoShot, wear the watch on your leading wrist. Enable **Club Prompt** if you want to build per-club statistics and Virtual Caddie history; Approach CT10 sensors are the alternative.
 
-### 1. Start with the hole shape
+### At the first tee
 
-Read the map with front/middle/back yardages, then inspect the hazard/layup page with **Up/Down**. This helps distinguish “distance to the green” from “distance to clear the bunker” or “distance to the safe layup.”
+1. Go outside, press **START → Golf**, and let the watch acquire satellites before trusting the yardages.
+2. Select the course, scoring option, and tee box. Verify the hole number and that the map matches the hole you are standing on.
+3. Review front, middle, and back of green; use **Up/Down** to inspect hazard and layup pages.
+4. If you use Virtual Caddie, confirm that **Big Numbers** and **Tournament Mode** are off. It also needs five rounds with Club Prompt or CT10 tracking and uploaded scorecards. [Garmin: Virtual Caddie requirements](https://support.garmin.com/en-US/?faq=sjA1cXNnKf0nLANJY3T627)
 
-### 2. Touch-target a landing area
+## Hole map: what you’re seeing
 
-Tap the map to inspect it and measure from your position to a point on the hole. Use that for a preferred landing area, dogleg corner, or layup. It is a map measurement, so treat it as a planning aid alongside the mapped hazard distances.
+![Garmin Mk3 hole information screen with green map, front middle back distances, and driver arc](https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/descentmk3series_OM_EN-SG-verB-web-resources/image/marq_hole_view=GUID-2B442070-B5BB-4E8F-ABE4-4D16FEA08A50=4=EN-US=High.jpg)
+
+*Garmin manual screen: use the map and landing/green distances together. The driver arc is a reference from the driver distance saved in the profile.*
+
+## Make a shot plan with the map
+
+### 1. Pick a landing zone, not just a total yardage
+
+Read the hole shape and driver arc, then move to the hazard/layup page with **Up/Down**. Compare the distance to the near and far edges of trouble with your own carry and dispersion. For a dogleg or a hole with a narrow landing area, decide whether your stock shot leaves the next shot you want before selecting the club.
+
+### 2. Touch-target a specific point
+
+Tap the map, then tap or drag the target circle to a landing area, dogleg corner, bunker edge, or layup point. The watch shows **distance from you to the target** and **from the target to the pin**. That makes it useful for planning a two-shot hole: choose a layup number that leaves a known approach, rather than guessing from the tee. Zoom in if needed. [Garmin: Touch Targeting](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-GB/GUID-F4E34241-D511-4D16-8822-FBD7786C2170.html)
+
+![Garmin Mk3 golf course map and target measurement reference](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/Shared/GUID-EDB52CD9-F3DC-4FCD-956D-0E89ECD74290-high.svg)
+
+*Touch targeting measures to a point on the mapped hole; use the map to choose a deliberate target before committing to a club.*
 
 ### 3. Move the flag for today’s pin
 
-Open **START → View Green**, drag the flag to the known pin position, and the displayed distances update. This pin adjustment lasts for the **current round**; it is not a course-wide permanent pin setting.
+Open **START → View Green**, tap or drag the flag to the known pin position, then press **BACK**. The hole distances update to that location. The position is saved for the **current round only**. Use this when you have visually confirmed the pin location; if you have not, keep the front/middle/back numbers as your reliable reference. [Garmin: Moving the Flag](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-6F0DED41-AC66-49BD-867C-DE0E857E2E45.html)
+
+![Garmin manual illustration for moving the pin on the green](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/Shared/GUID-E9003C6B-883E-4F4F-9FE7-CB717939F576-high.svg)
+
+*Move the on-screen flag when you know where today’s pin is. Garmin then updates the distances for that round.*
 
 ### 4. Save an unmapped landmark
 
 From the golf menu choose **Custom Targets** to save a tree, edge, or other useful object not shown on the map. Garmin allows up to five custom targets per hole; their distances appear with the hazards and layups. [Garmin: Saving Custom Targets](https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/GUID-FE5E5F1E-7075-47B0-88DF-855BF89A93D2-8723.html)
+
+## Can the Mk3i replace a rangefinder?
+
+**For most everyday course yardages, yes. For exact optical pin ranging, not completely.** The Mk3i gives you GPS distances to the green, mapped hazards and layups, touch-target distances to any mapped point, PlaysLike adjustments, and a manually moved pin. That combination can replace the routine “how far to the green/trouble/layup?” use of a handheld laser and gives more course context than a single laser reading.
+
+| Rangefinder job | Mk3i approach | What to keep in mind |
+| --- | --- | --- |
+| Front / middle / back of green | Read the three GPS distances on the hole screen. | These are mapped green distances, not an automatic measurement to today’s flag. |
+| Exact pin distance | Use **View Green** and move the flag to the pin you can see. | This is your manual pin placement on the course map, saved for this round. A laser directly ranges the visible pin. |
+| Distance to a layup or hazard | Open the hazard/layup screen or use touch targeting on the map. | Map data supplies the geometry; check the displayed feature against the actual course. |
+| Distance to a particular tree, bunker lip, or landing spot | Use touch targeting on a mapped point; save an off-map landmark as a Custom Target when appropriate. | Touch targeting is map-based and depends on the course map and where you place the target. |
+| Blind shot | Use mapped hazards/layups; PinPointer can indicate direction to the pin when you cannot see the green. | PinPointer is a compass aid, not a distance reading; Garmin says not to use it in a golf cart. |
+
+### A practical rangefinder-replacement routine
+
+1. Start with **front/middle/back** to anchor the hole and green.
+2. Check the **hazard/layup page** for carry and safe-side numbers.
+3. Tap the map and set a **touch target** on your intended landing point. Read the distance to that point and onward to the pin.
+4. If the pin is visible and its exact location matters, move the flag in **View Green**. If you want a direct, optically measured line to the actual flag, keep a laser rangefinder for that shot.
+5. Use **PlaysLike** as a separate conditions-adjusted view, not as the raw map/GPS yardage.
+
+The Mk3i is a strong replacement if you prefer front/middle/back, hazard and landing-area planning, and a map on your wrist. A laser remains more direct for shooting an exact visible flag, especially on a course with temporary greens, unusual pin placements, or a map that does not match current conditions. The two tools can complement each other: use the watch for strategy and the laser for occasional pin confirmation.
 
 ## PlaysLike: the conditions-adjusted number
 
 Tap a front, middle, or back distance to inspect **PlaysLike**. Garmin describes the adjustment as accounting for **elevation, wind speed/direction, and air density**; settings let you configure which factors are included. [Garmin: PlaysLike](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-4D16CAF9-F14F-44D0-8860-B5BEF6DB9F72.html)
 
 **Practical use for a seasoned golfer:** keep the raw GPS yardage in mind, then compare the adjusted number with your own stock carry and shot shape. PlaysLike is a useful condition model; it does not know the exact lie you have, how you intend to curve the ball, or how you personally flight it. The Wind page shows direction and speed relative to the pin and requires a connection to Garmin Golf. [Garmin: Wind](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-71764EF3-6EB5-4E92-BFE0-A6806EE335E9.html)
+
+| Longer than expected | As expected | Shorter than expected |
+| --- | --- | --- |
+| ![PlaysLike longer](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/Shared/GUID-F2BE16D1-2492-4436-8819-BC5731EC99CE-high.svg) | ![PlaysLike expected](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/Shared/GUID-C69042DB-6A69-477B-AF86-DBD8F9CADCC6-high.svg) | ![PlaysLike shorter](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/Shared/GUID-91923FC5-FC07-405C-84BC-6790C4D2529E-high.svg) |
+
+*Garmin’s icons show whether the adjusted shot plays longer, as expected, or shorter than the raw distance.*
 
 ## Virtual Caddie: make your club history useful
 
