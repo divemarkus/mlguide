@@ -1,703 +1,115 @@
-# Garmin Descent Mk3i
+# Garmin Descent Mk3i for Golf
 
-The **Descent Mk3i 43 mm (010-02753-13)** is considerably more capable than a “dive watch.” I would treat it as a **multisport instrumentation platform that happens to contain a serious dive computer**.
+The **Descent Mk3i** is also a capable golf GPS watch. For an experienced player, its value is not just a front/middle/back number: it combines mapped hole and hazard distances, touch targeting, adjustable pin placement, shot history, conditions-aware PlaysLike distances, and a Virtual Caddie trained from your own club data.
 
-Garmin lists **12 sensor systems** for the Mk3i: GPS/GLONASS/Galileo + SatIQ, Elevate wrist HR, Pulse Ox, barometric altimeter, compass, gyroscope, accelerometer, thermometer, ambient-light sensor, and depth sensor. ([Garmin][1])
+> **A useful way to read the watch:** GPS gives you the course geometry; PlaysLike adjusts the number for conditions; Virtual Caddie adds a data-based club suggestion. Your own knowledge of lie, shot shape, and the hole still makes the decision.
 
-![Image](https://images.openai.com/static-rsc-4/05ewA8wFeSmvOVnHH3NqqBhVZno5Ji7DNvliae8PkACCLj_ez_HioYG8F--WgSWOyIQ6i4y0Qrct8406tFeMPPffEiMEOfL4tFuxfBZw7iTD9VCihLGCz8jmM-AALgOsAvQNrzsSuhBHHMmz0BK6U-FPVhiGFgwZIzDa98mG7MpMsN1vHKalbrWFL9eViqfE?purpose=fullsize)
+## The golf screen at a glance
 
-![Image](https://images.openai.com/static-rsc-4/bDf0CwGV_6KA0cgL1NNubULBiN4oNhmGkkZSu_F4MBNI4wrUAOkV_geJx6JTGj0Pqq0naZOuLSHMoljjgjt13dkmX7oKLwToEW7X2-HvRdE-k2qriy_1QPnsVBeW7iUFOdwCpWWBSiXUgXIxipbeDe8LBvUA68IwobYfnkryad2gicAnTHmaGuTRwFqv_SK1?purpose=fullsize)
+![Garmin Descent Mk3 series Virtual Caddie screen showing a hole map and shot dispersion recommendation](https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/descentmk3series_OM_EN-SG-verB-web-resources/image/epix_2_virtual_caddie=GUID-3206B0A3-5AD0-4677-BAC9-EE8BAC7C0582=1=EN-US=High.jpg)
 
-![Image](https://images.openai.com/static-rsc-4/Oxerb65txU1HXE7PcLDSURcUfbYuKeRUvxqrFe_HagsxpsKQz54FHrgzNZzzctp_5RLmo57Lmx5SCWSD1K5RpdXFIBosO8N817nWTfQKyE6TUGzy2yHLU4rRgy91GRT0H1aCIYDMHPriuE5z5b7TF3bObURxbSqiYeY7HzWV46w4TXdC6U9KIudM5MyM_C9n?purpose=fullsize)
+*Official Garmin owner’s manual screenshot. The caddie view combines hole layout with your recorded club performance.*
 
-![Image](https://images.openai.com/static-rsc-4/owZNjMW53CkwHnE7tIQo0WuUIX3uguBc1C7kusRzgJfbEbk5kdVtBAnZJPnTH__eqA2IaC-GgjDlrkh06IoEFQE7ri2lZCGGtrQiePzj-U6Ixmbw_XxouUaeb55r3l7SbkNQtW96j0BSSh-UeGU3VmzKU8E4FHb6UjariR3xr44x2qUZjiQKFbAISV2H_WIs?purpose=fullsize)
+| On the hole screen | What it tells you |
+| --- | --- |
+| Front / middle / back | GPS distance to the green, useful as a stable reference even when the pin moves. |
+| Hole map | Mapped shape of the hole and green. Tap it to inspect more closely or use touch targeting. |
+| Driver distance arc | A visual reference based on the driver distance set for your profile. |
+| Hazard / layup pages | Press **Up** or **Down** to see layup points and distances to the front and back of hazards. |
+| PlaysLike | Tap a green distance to see the condition-adjusted distance and its factors. |
 
-![Image](https://images.openai.com/static-rsc-4/Gb3g9KlQceU6cUu5NUS8n0MQog5FkBMEJdmFnLipmPV4v_THH7km6SFvSBFiWEtzSu1h-5yAeuEBo_Z6pjvJCa4SuMG24z5SwZ_FUj95_ji83DvcARGup3GnEuhBa4c_Lr3wntvTahqnHE0WDVvHes2JC0Y0-qm8rPxr0l0Gcf3x9lrUeUIuriWrCRtI2YmW?purpose=fullsize)
+Garmin notes that the standard green numbers are to front, middle, and back—not the day’s exact pin. To get closer to the actual hole location, use **View Green** and move the flag. [Garmin: Playing Golf](https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/GUID-0E8F69B4-4A9E-46F9-8A48-B45394938A5B-9645.html) · [Garmin: Moving the Flag](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-6F0DED41-AC66-49BD-867C-DE0E857E2E45.html)
 
-# Mk3i sensor stack
+## Before the round
 
-| Sensor                            | What it actually measures                   | Daily-life use                                       | Diving use                                                                           | My recommendation     |
-| --------------------------------- | ------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------- |
-| **GNSS: GPS / GLONASS / Galileo** | Position, speed, track, time                | Walking, hiking, running, travel, navigation         | Surface position/entry-exit tracking                                                 | **Use constantly**    |
-| **SatIQ / multi-band GNSS**       | Dynamically optimized satellite positioning | Urban areas, mountains, difficult GPS environments   | Surface navigation                                                                   | **Enable Auto/SatIQ** |
-| **Garmin Elevate HR**             | Optical heart rate                          | Resting HR, workouts, stress, recovery, sleep        | HR during dives + physiological tracking                                             | **24/7**              |
-| **Pulse Ox**                      | Blood oxygen saturation                     | Baseline/trend, altitude, sleep-related observations | Useful supplemental information around altitude/travel; not a dive-safety substitute | **Selective**         |
-| **Barometric altimeter**          | Atmospheric pressure → elevation            | Hiking, stairs, elevation gain, weather              | Altitude diving/decompression calculations                                           | **Always on**         |
-| **Compass**                       | Magnetic heading                            | Hiking, navigation, orientation                      | Underwater navigation                                                                | **Learn to use it**   |
-| **Gyroscope**                     | Rotation/angular movement                   | Activity recognition, motion/orientation             | Dive motion/orientation                                                              | **Automatic**         |
-| **Accelerometer**                 | Linear movement                             | Steps, movement, reps, activity detection            | Movement/depth/activity algorithms                                                   | **Automatic**         |
-| **Thermometer**                   | Temperature                                 | Environmental/trend data                             | Water/environmental temperature                                                      | **Use deliberately**  |
-| **Ambient-light sensor**          | Surrounding light                           | AMOLED brightness/power behavior                     | Low-light display management                                                         | **Automatic**         |
-| **Depth sensor**                  | Water pressure/depth                        | Essentially dormant                                  | **Actual dive computer**                                                             | **Dive use**          |
+1. **Keep the watch and course data current.** Pair the Mk3i with Garmin Connect and Garmin Golf, sync the watch, and make sure the course is available. Some Garmin watches have CourseView courses preloaded; courses can also be downloaded through Garmin’s apps. [Garmin course-map overview](https://support.garmin.com/en-SG/?faq=q7QAQ14mhc0BbZ4e4e6fF8)
+2. **Start Golf outdoors and wait for satellites.** From the watch face press **START → Golf**, select the course if prompted, choose the tee, and let the watch establish your position before relying on yardages. It can select a nearby course automatically when there is only one candidate.
+3. **Set a realistic driver distance.** This supports the hole-screen reference arc; use a representative on-course distance rather than a best-ever carry.
+4. **Turn on Club Prompt if you want club history and Virtual Caddie.** Find it in the Golf activity settings. Alternatively, pair Approach CT10 sensors. Wear the watch on your **leading wrist** for the best automatic shot detection, and sync each completed scorecard through Garmin Golf.
+5. **Choose a scoring mode intentionally.** Garmin says Virtual Caddie is unavailable with **Big Numbers** or **Tournament Mode** enabled. [Garmin: Virtual Caddie requirements](https://support.garmin.com/en-US/?faq=sjA1cXNnKf0nLANJY3T627)
 
-The really interesting part is that Garmin doesn't simply expose these sensors individually. It **fuses them into higher-level measurements**—Body Battery, stress, respiration, sleep, recovery, elevation, navigation, training load, dive decompression, etc. ([Garmin][2])
+## Use the map to plan the shot
 
----
+### 1. Start with the hole shape
 
-# 1. Garmin Elevate wrist HR sensor
+Read the map with front/middle/back yardages, then inspect the hazard/layup page with **Up/Down**. This helps distinguish “distance to the green” from “distance to clear the bunker” or “distance to the safe layup.”
 
-This is probably the **most useful sensor for daily life**.
+### 2. Touch-target a landing area
 
-Garmin specifies continuous heart-rate monitoring, resting HR and high/low abnormal-HR alerts. ([Garmin][1])
+Tap the map to inspect it and measure from your position to a point on the hole. Use that for a preferred landing area, dogleg corner, or layup. It is a map measurement, so treat it as a planning aid alongside the mapped hazard distances.
 
-### What you can do with it
+### 3. Move the flag for today’s pin
 
-**24/7**
+Open **START → View Green**, drag the flag to the known pin position, and the displayed distances update. This pin adjustment lasts for the **current round**; it is not a course-wide permanent pin setting.
 
-* Resting heart rate
-* HR trends
-* Stress
-* Body Battery
-* Recovery
-* Sleep
-* Respiration
-* Training load
-* Training readiness
-* Calories
+### 4. Save an unmapped landmark
 
-### During exercise
+From the golf menu choose **Custom Targets** to save a tree, edge, or other useful object not shown on the map. Garmin allows up to five custom targets per hole; their distances appear with the hazards and layups. [Garmin: Saving Custom Targets](https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/GUID-FE5E5F1E-7075-47B0-88DF-855BF89A93D2-8723.html)
 
-Use it for:
+## PlaysLike: the conditions-adjusted number
 
-* cycling
-* running
-* walking
-* strength training
-* rowing
-* swimming
-* hiking
-* indoor cardio
+Tap a front, middle, or back distance to inspect **PlaysLike**. Garmin describes the adjustment as accounting for **elevation, wind speed/direction, and air density**; settings let you configure which factors are included. [Garmin: PlaysLike](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-4D16CAF9-F14F-44D0-8860-B5BEF6DB9F72.html)
 
-And because you're an experienced athlete, I'd go one step further:
+**Practical use for a seasoned golfer:** keep the raw GPS yardage in mind, then compare the adjusted number with your own stock carry and shot shape. PlaysLike is a useful condition model; it does not know the exact lie you have, how you intend to curve the ball, or how you personally flight it. The Wind page shows direction and speed relative to the pin and requires a connection to Garmin Golf. [Garmin: Wind](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-71764EF3-6EB5-4E92-BFE0-A6806EE335E9.html)
 
-### Create HR zones
+## Virtual Caddie: make your club history useful
 
-Set your HR zones based on your actual physiology rather than simply accepting Garmin's defaults.
+Virtual Caddie is the Mk3i’s advanced golf feature: it recommends a club or club combination using the hole, wind data, and your previous performance with each club. The screen can show the recommendation, average strokes expected, and a shot-dispersion area based on your history. If the dispersion overlaps the green, it can show the chance of reaching it. [Garmin: Virtual Caddie](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-D47C2615-3F06-4B1A-BAB4-CE1B15039CF7.html)
 
-Then you can distinguish:
+### Activation checklist
 
-**Zone 1:** recovery
-**Zone 2:** aerobic base
-**Zone 3:** moderate
-**Zone 4:** threshold
-**Zone 5:** maximal effort
+- Play **five rounds** with Club Prompt enabled **or** Approach CT10 club sensors paired.
+- Upload each full scorecard and connect to the paired phone running Garmin Golf for each round.
+- Existing full scorecards from a compatible watch with AutoShot data assigned to clubs can also qualify. Garmin recommends device-recorded shot data for the best recommendations; manually entered data can qualify but may be less useful.
+- Disable **Big Numbers** and **Tournament Mode** when you want to use Virtual Caddie.
 
-That makes the Mk3i much more useful as a training instrument.
+Club Prompt asks you to identify the club after a shot; CT10 sensors automate club identification. Either approach helps build the per-club history the recommendation needs. The feature gets more meaningful as its sample reflects your actual stock shots, not just a handful of unusual swings.
 
-### One upgrade I'd consider
+### Reading the recommendation
 
-For hard workouts, cycling or serious training, pair a **Garmin HRM-Pro Plus**.
+Treat the recommendation as a **course-management second opinion**, not a command. Compare its dispersion area and expected-strokes figure with your own miss pattern and the hole’s trouble. Consider whether the recommended club leaves a comfortable next shot, and whether today’s lie or intended shape differs from your normal shot history. You can request Virtual Caddie from the golf menu with **START**; the activity settings can also show recommendations automatically.
 
-The watch's optical HR is excellent for everyday monitoring, but a chest strap gives you a cleaner signal during high-intensity and rapidly changing HR conditions.
+## Shot history, blind shots, and the golf menu
 
----
+Press **START** during the round for the Mk3i golf tools:
 
-# 2. Pulse Ox
+| Tool | When it helps |
+| --- | --- |
+| **Measure Shot / Previous Shots** | Review AutoShot distances or manually measure a shot. AutoShot is most useful with solid contact; putts are not automatically detected. |
+| **Wind** | Check wind direction and speed relative to the pin (phone/Garmin Golf connection required). |
+| **PinPointer** | Get a compass direction to the pin when the green is hidden. **Do not rely on it from a golf cart**; Garmin warns cart interference can affect compass accuracy. |
+| **Club Stats** | Review per-club distance and accuracy; available with CT10 or Club Prompt. |
+| **Scorecard** | Enter and review scoring during the round. |
+| **Change Hole / Change Green** | Correct the active hole or choose the alternate green if the course has one. |
 
-This is the red-light optical sensor on the back.
+The full [Garmin Golf Menu reference](https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-9BA52518-D2B2-410A-B94C-80AB2EABE8A3.html) documents each option.
 
-Garmin allows both spot measurements and longer-term Pulse Ox tracking. A manual reading takes up to ~30 seconds while you remain still. ([Garmin][3])
+## A quick decision flow
 
-### Useful applications
+```mermaid
+flowchart TD
+    A[Confirm hole and GPS position] --> B[Read front / middle / back]
+    B --> C[Inspect hazards, layups, and landing area]
+    C --> D[Check PlaysLike and wind]
+    D --> E{Virtual Caddie available?}
+    E -- Yes --> F[Compare club recommendation and dispersion]
+    E -- No --> G[Use your established club yardages]
+    F --> H[Apply lie, shot shape, and course judgment]
+    G --> H
+    H --> I[Play, review shot, and record club / score]
+    I --> J[Sync Garmin Golf to improve your history]
+```
 
-I'd use Pulse Ox **selectively rather than continuously**, because continuous Pulse Ox consumes battery.
+## If a feature seems missing
 
-Good use cases:
+- **Wrong course or hole:** wait for GPS lock, confirm the course and tee, then use **Change Hole** or **Change Green** if needed.
+- **No exact pin yardage:** standard yardages are front/middle/back. Move the flag in **View Green** for a more precise target.
+- **No Virtual Caddie:** check the five-round / club-tracking requirements, scorecard sync, Garmin Golf phone connection, and that Big Numbers and Tournament Mode are off.
+- **No club stats:** enable Club Prompt or pair CT10 sensors.
+- **Poor shot distances:** wear the watch on your leading wrist, ensure the shot is detected, and correct club/score data before syncing. Use manual shot measurement when AutoShot misses an event.
 
-### Baseline
+## Garmin references
 
-Take a reading:
-
-* sitting quietly
-* at approximately the same time
-* under similar conditions
-
-You're looking for **your normal baseline and trends**, not obsessing over individual readings.
-
-### Altitude
-
-This becomes much more interesting when hiking/skiing/mountaineering.
-
-Garmin combines Pulse Ox with altitude information for altitude acclimation. Above 800 m / 2,625 ft, the watch can track altitude-adjusted Pulse Ox, respiration and resting HR trends. ([Garmin][2])
-
-### Travel
-
-It can also be interesting when you're traveling to high altitude.
-
-### Diving
-
-I'd regard Pulse Ox as **supplemental physiological information**, not something to use to make dive/no-dive decisions.
-
----
-
-# 3. Barometric altimeter
-
-This is a **very useful sensor that most smartwatch owners underutilize**.
-
-It measures atmospheric pressure and converts that into elevation. Garmin says it operates continuously, including low-power mode. ([Garmin][4])
-
-### Daily uses
-
-You can use it for:
-
-* hiking elevation
-* stair climbing
-* mountain biking
-* skiing
-* trail running
-* elevation gain/loss
-* altitude acclimatization
-* weather trends
-
-### A particularly useful trick
-
-Suppose you're sitting at home.
-
-Atmospheric pressure changes:
-
-**Pressure falling → potentially deteriorating weather**
-
-**Pressure rising → potentially improving weather**
-
-The Mk3i can therefore act as a miniature **barometric weather instrument**.
-
-### Calibration
-
-Garmin lets you calibrate it using:
-
-* known elevation
-* DEM
-* GPS
-* automatic GPS calibration
-
-([Garmin][5])
-
-For serious hiking/mountain use, I'd keep **Auto Cal.** enabled.
-
----
-
-# 4. Compass
-
-The Mk3i has a real electronic compass.
-
-This is much more useful than simply having a compass widget.
-
-### Daily
-
-Use it for:
-
-* hiking
-* trail navigation
-* finding bearings
-* orienting maps
-* navigation when GPS isn't ideal
-
-### Diving
-
-This is where it becomes particularly interesting for you.
-
-You can use it for:
-
-**Underwater reciprocal navigation**
-
-Example:
-
-> Descend → heading 120° → swim 8 minutes → turn 180° → return on 300°.
-
-You can also use it for:
-
-* reef navigation
-* wreck navigation
-* locating entry/exit direction
-* underwater photography routes
-
-Obviously, underwater compass navigation remains subject to normal diving limitations, and the watch shouldn't replace your normal navigation/bearing procedures.
-
----
-
-# 5. Gyroscope
-
-This is one of the sensors people rarely think about.
-
-The gyro measures **rotational movement**.
-
-Think:
-
-> "How is my wrist/watch rotating?"
-
-It contributes to Garmin's understanding of:
-
-* movement
-* orientation
-* activity
-* exercise
-* navigation
-* swimming
-* diving
-
-### What you need to do
-
-Basically:
-
-**Nothing.**
-
-The gyro is one of those sensors where the best strategy is to let Garmin's algorithms exploit it.
-
-But you *are* benefiting from it whenever the watch recognizes movement and activities.
-
----
-
-# 6. Accelerometer
-
-This detects **linear acceleration and movement**.
-
-It is fundamental to:
-
-* steps
-* activity detection
-* movement
-* sleep detection
-* exercise recognition
-* cadence-related measurements
-* gesture interactions
-* various fitness calculations
-
-### Your best use
-
-Wear the Mk3i essentially **24/7**.
-
-The longer Garmin sees your normal movement patterns, the more useful its physiological models become.
-
----
-
-# 7. Thermometer
-
-This one is interesting.
-
-The Mk3i contains an actual thermometer sensor. ([Garmin][1])
-
-But there's an important limitation:
-
-**Your wrist temperature is not necessarily ambient temperature.**
-
-Your skin and body heat influence it.
-
-### Daily use
-
-It's therefore better regarded as:
-
-**environmental/trend sensor**
-
-rather than:
-
-> "What's the exact outdoor temperature?"
-
-### Diving
-
-This gets much more interesting.
-
-The water environment is obviously very different from your wrist's normal environment.
-
-You can use temperature information alongside:
-
-* depth
-* dive duration
-* surface interval
-* gas consumption
-* exposure protection
-
-for a much better understanding of your dives.
-
----
-
-# 8. Ambient-light sensor
-
-This is the least interesting sensor from a data perspective—but it's still useful.
-
-It detects surrounding light and helps the AMOLED display behave appropriately.
-
-So:
-
-**bright sunlight → display needs more illumination**
-
-**dark room → less illumination**
-
-It helps balance:
-
-**visibility ↔ battery consumption**
-
-You don't really need to interact with it.
-
----
-
-# 9. Depth sensor
-
-Now we get to the **big one**.
-
-The Mk3i has a dedicated depth sensor rated to **200 m / 656 ft**, with 0.1 m resolution down to 99.9 m and 1 m resolution from 100–200 m. ([Garmin][6])
-
-This isn't merely a waterproof smartwatch.
-
-It is a **real dive computer**.
-
-### It measures
-
-* current depth
-* maximum depth
-* ascent/descent
-* dive duration
-* decompression information
-
-And feeds that into the dive algorithms.
-
-The Mk3 series supports:
-
-* Single Gas
-* Multi-Gas
-* CCR
-* Gauge
-* Apnea
-* Apnea Hunt
-* Pool Apnea
-
-([Garmin][7])
-
-For someone with your diving background, this is the feature set I'd spend the most time learning.
-
----
-
-# 10. GPS / GLONASS / Galileo
-
-The Mk3i has:
-
-**GPS + GLONASS + Galileo**
-
-and Garmin's **SatIQ** technology. ([Garmin][1])
-
-SatIQ dynamically determines the appropriate satellite mode to balance:
-
-**accuracy ↔ battery life**
-
-This is particularly useful because you don't want maximum-power multi-band GNSS running unnecessarily.
-
-### Your practical setup
-
-I'd use:
-
-**SatIQ / Auto**
-
-for normal activities.
-
-Use higher-accuracy multi-band GNSS when doing:
-
-* mountain hiking
-* difficult urban navigation
-* narrow valleys
-* trail running
-* precise tracks
-
-Garmin specifically describes multi-band GPS and SatIQ as navigation features of the Mk3 series. ([Garmin][8])
-
----
-
-# The really cool part: sensor fusion
-
-This is where the Mk3i becomes much more interesting.
-
-Consider a hike.
-
-The watch simultaneously knows:
-
-**GPS**
-→ where you are
-
-**Accelerometer**
-→ you're moving
-
-**Gyroscope**
-→ how you're moving/oriented
-
-**Compass**
-→ direction
-
-**Barometer**
-→ elevation/pressure
-
-**HR**
-→ physiological effort
-
-**Pulse Ox**
-→ oxygen saturation
-
-**Thermometer**
-→ environmental/temperature information
-
-Garmin can then derive:
-
-> "You're at 1,200 m, climbed 600 m, walked 8.2 km, averaged 128 BPM, spent 72 minutes in aerobic zones, your Body Battery dropped X, and your recovery requirement is Y."
-
-That's vastly more useful than looking at each sensor independently.
-
----
-
-# And there's one more sensor you didn't mention: SubWave
-
-Your particular **Mk3i**, unlike the standard Mk3, supports Garmin's **SubWave** system.
-
-This is what makes the **T2 transmitter** capability possible.
-
-The Mk3i can pair with Descent T2 transceivers for:
-
-* tank pressure
-* gas consumption
-* air integration
-* diver-to-diver messaging
-
-Garmin specifically identifies air integration and diver messaging as Mk3i differentiators. ([Garmin][9])
-
-If you eventually buy a T2, the watch becomes substantially more interesting as a dive computer.
-
----
-
-# How I'd configure YOUR Mk3i
-
-I'd divide its use into four modes.
-
-## 🟢 MODE 1 — Everyday
-
-Wear it **24/7**.
-
-Enable:
-
-* Wrist HR
-* Body Battery
-* Stress
-* Sleep
-* HRV
-* Respiration
-* Steps
-* Recovery
-* Training Readiness
-* Pulse Ox selectively
-* Weather
-* Barometer
-* Notifications
-* Garmin Pay
-* GPS Auto/SatIQ
-* Morning Report
-
-Your objective:
-
-> **Build a continuous physiological baseline.**
-
----
-
-# 🟢 MODE 2 — Training
-
-Create customized data screens.
-
-### Screen 1 — Performance
-
-| Field      | Data    |
-| ---------- | ------- |
-| HR         | Current |
-| HR Zone    | Current |
-| Pace/Speed | Current |
-| Distance   | Total   |
-| Time       | Elapsed |
-
-### Screen 2 — Physiological
-
-| Field           | Data      |
-| --------------- | --------- |
-| HR              | Current   |
-| Avg HR          | Average   |
-| Calories        | Total     |
-| Training Effect | Aerobic   |
-| Training Effect | Anaerobic |
-
-### Screen 3 — Navigation
-
-| Field          | Data      |
-| -------------- | --------- |
-| Heading        | Compass   |
-| Distance       | Remaining |
-| Elevation      | Current   |
-| Elevation Gain | Total     |
-| GPS            | Position  |
-
----
-
-# 🟢 MODE 3 — Hiking / Outdoor
-
-This is where I'd exploit the **ABC sensors**.
-
-Garmin actually has an **ABC** application combining:
-
-**A = Altimeter**
-**B = Barometer**
-**C = Compass**
-
-([Garmin][10])
-
-I'd create an outdoor data screen containing:
-
-**Elevation**
-**Elevation gain**
-**Barometric pressure**
-**Compass heading**
-**GPS position**
-**Temperature**
-**HR**
-
-That essentially gives you a compact outdoor instrumentation panel.
-
----
-
-# 🔵 MODE 4 — Diving
-
-This is where the Mk3i really separates itself from conventional Garmin watches.
-
-Before a dive:
-
-### Check
-
-* Gas
-* PO₂
-* dive mode
-* decompression settings
-* conservatism
-* GF settings where applicable
-* battery
-* compass
-* T2 connectivity if using air integration
-
-During the dive:
-
-**Depth**
-
-**Time**
-
-**NDL**
-
-**Ascent rate**
-
-**TTS**
-
-**Gas pressure**
-
-**Gas consumption**
-
-**Compass**
-
-**Water temperature**
-
-**Dive profile**
-
-The Mk3 series supports dive pre-check, surface, in-dive and post-dive phases, with GPS and many normal watch functions disabled while actually underwater. ([Garmin][7])
-
----
-
-# One thing I would definitely do
-
-Since you've owned this watch but haven't actually used its dive capabilities:
-
-### Do a "sensor commissioning" exercise.
-
-Not a dive yet.
-
-Spend an afternoon systematically testing:
-
-**1. HR**
-Measure resting HR.
-
-**2. Pulse Ox**
-Take three stationary measurements.
-
-**3. Compass**
-Compare against a known compass.
-
-**4. Altimeter**
-Compare against a known elevation.
-
-**5. Barometer**
-Record pressure and watch it over several hours.
-
-**6. Thermometer**
-Compare against an independent thermometer—but understand wrist/environmental temperature limitations.
-
-**7. GPS**
-Walk a known route and inspect the track.
-
-**8. Accelerometer**
-Walk 1,000 steps and compare.
-
-**9. Gyroscope**
-Nothing special required—verify orientation/motion features.
-
-**10. Depth sensor**
-Don't try to "test" this outside water. Save it for an actual controlled dive/pool environment.
-
-That gives you a **baseline for every physical sensor in the watch**.
-
----
-
-# Your Mk3i's hidden superpower
-
-Given your interests, I wouldn't primarily think of the Mk3i as a smartwatch.
-
-I'd think of it as:
-
-> **a wearable sensor platform + navigation computer + physiological monitor + dive computer.**
-
-And the sensor architecture is actually very good:
-
-**GNSS**
-↓
-Position / navigation
-
-**Accelerometer + gyroscope**
-↓
-Movement / activity
-
-**Compass**
-↓
-Heading
-
-**Barometer**
-↓
-Elevation + atmospheric pressure
-
-**Thermometer**
-↓
-Temperature
-
-**Elevate HR + Pulse Ox**
-↓
-Physiology
-
-**Depth sensor**
-↓
-Dive computer
-
-**Sensor fusion + Garmin algorithms**
-↓
-**Training / recovery / navigation / diving / health metrics**
-
-Mk3i has the **43 mm AMOLED model**, you also have the advantage of a very compact 43 × 43 × 14.3 mm package, sapphire crystal, 32 GB storage, and up to 10 days of smartwatch battery life (less with always-on display). ([Garmin][11])
-
-### If I were setting yours up from scratch
-
-I'd build you a **"Mk3i Maximum Utilization" configuration** next: exact **Glances, Controls, Sensors & Accessories, Activity profiles, data screens, dive screens, GPS settings, Pulse Ox settings, HR settings, battery settings, and Garmin Connect configuration**—essentially a checklist to turn the watch into a fully utilized daily + training + outdoor + scuba instrument.
-
-[1]: https://www.garmin.com/en-GB/p/pn/BNDL-DMK3-43TFDT2/ "Garmin Descent™ Mk3i – 43 mm | Watch-Style Dive Computer"
-[2]: https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/Descent_Mk3_Series_OM_EN-US.pdf "Descent™‎ Mk3 Series Owner’s Manual"
-[3]: https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-5C95BFD3-F25A-4230-A970-C34ADBB89685.html "Descent Mk3 Series Owner's Manual - Getting Pulse Oximeter Readings"
-[4]: https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/GUID-9B5861AC-26E7-439E-A0A0-E133C3C4FD50-2313.html "DESCENT MK3 SERIES Owner’s Manual - Altimeter and Barometer"
-[5]: https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-BC734846-01A7-4F33-86D4-DFBDBC06CDB4.html "Descent Mk3 Series Owner's Manual - Calibrating the Barometric Altimeter"
-[6]: https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/GUID-3C5ACF72-FA45-4BDD-A99D-8152485A3DD2-1577.html "DESCENT MK3 SERIES Owner’s Manual - Specifications"
-[7]: https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-B0F7269A-8B02-48F3-AED2-CECB581B361F.html "Descent Mk3 Series Owner's Manual - Dive Modes"
-[8]: https://www.garmin.com/en-US/newsroom/press-release/outdoor/garmins-new-descent-mk3-series-dive-computers-have-200-meter-dive-ratings-bright-amoled-displays-and-options-with-a-built-in-flashlight/ "Garmin’s unveils Descent Mk3 series watch-style dive computers"
-[9]: https://www.garmin.com/en-US/p/852183/ "Garmin Descent Mk3 | Watch-Style Dive Computer | 43 MM"
-[10]: https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/EN-US/GUID-97EA1540-A780-480F-BA4D-9A9E147FB225.html "Descent Mk3 Series Owner's Manual - Glances"
-[11]: https://www.garmin.com/en-PH/compare/?compareProduct=852217 "Garmin | Product Compare"
+- [Descent Mk3 Series Owner’s Manual: Playing Golf](https://www8.garmin.com/manuals-apac/webhelp/descentmk3series/EN-SG/GUID-0E8F69B4-4A9E-46F9-8A48-B45394938A5B-9645.html)
+- [Virtual Caddie: requirements and compatibility](https://support.garmin.com/en-US/?faq=sjA1cXNnKf0nLANJY3T627)
+- [Garmin Golf app and course map overview](https://support.garmin.com/en-SG/?faq=q7QAQ14mhc0BbZ4e4e6fF8)
